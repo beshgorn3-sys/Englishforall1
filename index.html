@@ -45,16 +45,41 @@ body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
 .tab-content.active { display: block; }
 .game-head { display: flex; justify-content: space-between; align-items: center;
   background: #0f172a; padding: 12px 20px; border-radius: 10px; margin-bottom: 16px; }
-.memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 700px; margin: 0 auto; }
-.mem-card { aspect-ratio: 1; border-radius: 12px; cursor: pointer; display: flex;
-  align-items: center; justify-content: center; font-size: 20px; font-weight: 700;
-  text-align: center; padding: 8px; transition: transform .2s, background .2s;
-  background: #3b82f6; color: #fff; user-select: none; }
+
+/* ===== شبكة الذاكرة: 4 أعمدة، بطاقات منخفضة الارتفاع ===== */
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 8px;
+}
+.mem-card {
+  height: 90px;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  padding: 6px;
+  transition: transform .2s, background .2s;
+  background: #3b82f6;
+  color: #fff;
+  user-select: none;
+  overflow: hidden;
+  word-break: break-word;
+  line-height: 1.15;
+}
 .mem-card:hover { transform: scale(1.03); }
 .mem-card.flipped { background: #f8fafc; color: #0f172a; }
 .mem-card.en { background: #0ea5e9; }
 .mem-card.ar { background: #f59e0b; }
 .mem-card.matched { background: #16a34a; color: #fff; opacity: .6; cursor: default; }
+
 .order-area { text-align: center; padding: 20px; }
 .translation-hint { font-size: 22px; color: #fbbf24; margin-bottom: 16px; font-weight: 600; }
 .answer-slots { display: flex; gap: 8px; justify-content: center; min-height: 60px;
@@ -75,6 +100,7 @@ body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
   padding: 12px; border-radius: 10px; min-height: 20px; }
 .order-result.correct { background: #16a34a; color: #fff; }
 .order-result.wrong { background: #ef4444; color: #fff; animation: shake .4s; }
+
 .word-list { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
   padding: 12px; background: #0f172a; border-radius: 10px; }
 .word-chip { padding: 10px 16px; border-radius: 10px; background: #1e293b;
@@ -84,6 +110,7 @@ body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
 .word-chip.done { background: #16a34a; color: #fff; border-color: #16a34a; }
 .word-chip .en { font-weight: 700; direction: ltr; unicode-bidi: isolate; }
 .word-chip .ar { font-size: 13px; opacity: .85; }
+
 .writing-board { background: #f8fafc; border-radius: 12px; padding: 16px; text-align: center; }
 #writeCanvas { border-radius: 8px; background: #fff; width: 100%; height: auto; }
 .board-hint { color: #64748b; font-size: 13px; margin-top: 8px; }
@@ -91,7 +118,11 @@ body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
   color: #fff; border-radius: 12px; margin-top: 20px; font-weight: 700; }
 .hidden { display: none; }
 .loading { text-align: center; padding: 40px; color: #94a3b8; font-size: 16px; }
-@media (max-width: 600px) { .memory-grid { grid-template-columns: repeat(3, 1fr); } }
+
+@media (max-width: 600px) {
+  .memory-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 0 4px; }
+  .mem-card { height: 68px; font-size: 14px; border-radius: 8px; }
+}
 </style>
 </head>
 <body>
@@ -315,8 +346,9 @@ function initMemoryGame() {
   memState = { cards: [], flipped: [], matched: 0, moves: 0, lock: false, totalPairs: words.length };
   const pairCards = [];
   words.forEach((w, i) => {
-    pairCards.push({ pairId: i, type: 'en', text: w.en });
-    pairCards.push({ pairId: i, type: 'ar', text: w.ar });
+    // كل بطاقة تحمل الكلمة الإنجليزية (للنطق) بغض النظر عن نوعها
+    pairCards.push({ pairId: i, type: 'en', text: w.en, word: w.en });
+    pairCards.push({ pairId: i, type: 'ar', text: w.ar, word: w.en });
   });
   shuffle(pairCards);
   memState.cards = pairCards;
@@ -343,8 +375,16 @@ function flipCard(idx, el) {
   if (memState.lock || el.classList.contains('flipped') || el.classList.contains('matched')) return;
   const card = memState.cards[idx];
   el.classList.add('flipped');
-  if (card.type === 'en') { el.classList.add('en'); el.textContent = card.text; speak(card.text); }
-  else { el.classList.add('ar'); el.textContent = card.text; }
+  if (card.type === 'en') {
+    el.classList.add('en');
+    el.textContent = card.text;
+  } else {
+    el.classList.add('ar');
+    el.textContent = card.text;
+  }
+  // 🔊 نطق الكلمة الإنجليزية في كلتا الحالتين (إنجليزية أو عربية)
+  speak(card.word);
+
   memState.flipped.push({ idx, el, card });
 
   if (memState.flipped.length === 2) {
@@ -569,7 +609,6 @@ function drawHandChar(g, ch, x, baselineY, fontSize) {
   g.textAlign = 'center';
   g.textBaseline = 'alphabetic';
   g.fillText(ch, x, baselineY);
-  // مؤثر اليد
   g.beginPath();
   g.arc(x, baselineY - fontSize * 0.35, Math.max(12, fontSize * 0.22), 0, Math.PI * 2);
   g.fillStyle = 'rgba(59,130,246,0.25)';
