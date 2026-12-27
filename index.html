@@ -29,6 +29,8 @@ body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
 .btn.primary:hover { background: #2563eb; }
 .btn.primary:disabled { background: #475569; cursor: not-allowed; }
 .btn.ghost { background: transparent; border: 1px solid #64748b; color: #cbd5e1; }
+.btn.warning { background: #f59e0b; color: #fff; }
+.btn.warning:hover { background: #d97706; }
 .btn.small { padding: 6px 12px; font-size: 13px; }
 .topbar { display: flex; justify-content: space-between; align-items: center;
   background: #0f172a; padding: 12px 20px; border-radius: 12px; margin-bottom: 16px; }
@@ -44,42 +46,25 @@ body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
 .tab-content { display: none; }
 .tab-content.active { display: block; }
 .game-head { display: flex; justify-content: space-between; align-items: center;
-  background: #0f172a; padding: 12px 20px; border-radius: 10px; margin-bottom: 16px; }
-
-/* ===== شبكة الذاكرة: 4 أعمدة، بطاقات منخفضة الارتفاع ===== */
+  background: #0f172a; padding: 12px 20px; border-radius: 10px; margin-bottom: 16px;
+  flex-wrap: wrap; gap: 8px; }
+.game-head-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .memory-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 0 8px;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 10px; max-width: 900px; margin: 0 auto; padding: 0 8px;
 }
 .mem-card {
-  height: 90px;
-  border-radius: 12px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  font-weight: 700;
-  text-align: center;
-  padding: 6px;
-  transition: transform .2s, background .2s;
-  background: #3b82f6;
-  color: #fff;
-  user-select: none;
-  overflow: hidden;
-  word-break: break-word;
-  line-height: 1.15;
+  height: 90px; border-radius: 12px; cursor: pointer; display: flex;
+  align-items: center; justify-content: center; font-size: 18px; font-weight: 700;
+  text-align: center; padding: 6px; transition: transform .2s, background .2s;
+  background: #3b82f6; color: #fff; user-select: none; overflow: hidden;
+  word-break: break-word; line-height: 1.15;
 }
 .mem-card:hover { transform: scale(1.03); }
 .mem-card.flipped { background: #f8fafc; color: #0f172a; }
 .mem-card.en { background: #0ea5e9; }
 .mem-card.ar { background: #f59e0b; }
 .mem-card.matched { background: #16a34a; color: #fff; opacity: .6; cursor: default; }
-
 .order-area { text-align: center; padding: 20px; }
 .translation-hint { font-size: 22px; color: #fbbf24; margin-bottom: 16px; font-weight: 600; }
 .answer-slots { display: flex; gap: 8px; justify-content: center; min-height: 60px;
@@ -101,27 +86,52 @@ body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
 .order-result.correct { background: #16a34a; color: #fff; }
 .order-result.wrong { background: #ef4444; color: #fff; animation: shake .4s; }
 
-.word-list { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
-  padding: 12px; background: #0f172a; border-radius: 10px; }
-.word-chip { padding: 10px 16px; border-radius: 10px; background: #1e293b;
-  border: 1px solid #475569; cursor: pointer; }
+/* ===== قائمة الكلمات: بطاقات مرنة حسب طول الكلمة ===== */
+.word-list {
+  display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
+  padding: 12px; background: #0f172a; border-radius: 10px;
+  justify-content: center; align-items: stretch;
+}
+.word-chip {
+  padding: 10px 16px; border-radius: 10px; background: #1e293b;
+  border: 1px solid #475569; cursor: pointer;
+  display: flex; flex-direction: column; justify-content: center;
+  min-width: 80px; max-width: 220px;
+  transition: .2s;
+  text-align: center;
+}
 .word-chip:hover { border-color: #3b82f6; }
 .word-chip.active { background: #3b82f6; color: #fff; }
 .word-chip.done { background: #16a34a; color: #fff; border-color: #16a34a; }
-.word-chip .en { font-weight: 700; direction: ltr; unicode-bidi: isolate; }
-.word-chip .ar { font-size: 13px; opacity: .85; }
+.word-chip .en {
+  font-weight: 700; direction: ltr; unicode-bidi: isolate;
+  /* حجم الخط يتكيف تلقائياً مع طول الكلمة */
+  font-size: 15px; line-height: 1.2;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+/* كلمات طويلة → خط أصغر */
+.word-chip[data-len="long"] .en { font-size: 13px; }
+.word-chip[data-len="xlong"] .en { font-size: 11px; }
+.word-chip .ar { font-size: 12px; opacity: .85; margin-top: 2px; }
 
 .writing-board { background: #f8fafc; border-radius: 12px; padding: 16px; text-align: center; }
-#writeCanvas { border-radius: 8px; background: #fff; width: 100%; height: auto; }
+#writeCanvas { border-radius: 8px; background: #fff; width: 100%; height: auto; max-width: 100%; }
 .board-hint { color: #64748b; font-size: 13px; margin-top: 8px; }
 .done-msg { text-align: center; padding: 20px; font-size: 20px; background: #16a34a;
   color: #fff; border-radius: 12px; margin-top: 20px; font-weight: 700; }
 .hidden { display: none; }
 .loading { text-align: center; padding: 40px; color: #94a3b8; font-size: 16px; }
-
+.counter-badge { background: #334155; color: #cbd5e1; padding: 4px 12px; border-radius: 20px;
+  font-size: 13px; font-weight: 600; }
+.counter-badge.done { background: #16a34a; color: #fff; }
 @media (max-width: 600px) {
   .memory-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 0 4px; }
   .mem-card { height: 68px; font-size: 14px; border-radius: 8px; }
+  .word-chip { min-width: 70px; max-width: 180px; padding: 8px 12px; }
+  .word-chip .en { font-size: 13px; }
+  .word-chip[data-len="long"] .en { font-size: 11px; }
+  .word-chip[data-len="xlong"] .en { font-size: 10px; }
 }
 </style>
 </head>
@@ -170,7 +180,11 @@ body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
     <section id="tab-memory" class="tab-content active">
       <div class="game-head">
         <h2>لعبة الذاكرة</h2>
-        <div>المحاولات: <b id="memMoves">0</b> | الأزواج: <b id="memFound">0</b>/<b id="memTotal">0</b></div>
+        <div class="game-head-right">
+          <span class="counter-badge" id="memCounter">0/3</span>
+          <div>المحاولات: <b id="memMoves">0</b> | الأزواج: <b id="memFound">0</b>/<b id="memTotal">0</b></div>
+          <button class="btn small warning" onclick="restartMemory()">🔄 إعادة اللعب</button>
+        </div>
       </div>
       <div id="memoryGrid" class="memory-grid"></div>
       <div id="memDone" class="done-msg hidden">✅ أكملت لعبة الذاكرة!</div>
@@ -180,7 +194,11 @@ body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
     <section id="tab-order" class="tab-content">
       <div class="game-head">
         <h2>ترتيب الحروف</h2>
-        <div>الكلمة <b id="ordIndex">1</b>/<b id="ordTotal">0</b> | ⏱ <b id="ordTimer">30</b>ث</div>
+        <div class="game-head-right">
+          <span class="counter-badge" id="ordCounter">0/3</span>
+          <div>الكلمة <b id="ordIndex">1</b>/<b id="ordTotal">0</b> | ⏱ <b id="ordTimer">30</b>ث</div>
+          <button class="btn small warning" onclick="restartOrder()">🔄 إعادة اللعب</button>
+        </div>
       </div>
       <div class="order-area">
         <div id="ordTranslation" class="translation-hint"></div>
@@ -196,11 +214,15 @@ body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
     <section id="tab-write" class="tab-content">
       <div class="game-head">
         <h2>كتابة الكلمات</h2>
-        <div>الكلمة <b id="wrIndex">—</b>/<b id="wrTotal">0</b></div>
+        <div class="game-head-right">
+          <span class="counter-badge" id="wrCounter">0/3</span>
+          <div>الكلمة <b id="wrIndex">—</b>/<b id="wrTotal">0</b></div>
+          <button class="btn small warning" onclick="restartWrite()">🔄 إعادة اللعب</button>
+        </div>
       </div>
       <div class="word-list" id="wordList"></div>
       <div class="writing-board">
-        <canvas id="writeCanvas" width="700" height="220"></canvas>
+        <canvas id="writeCanvas" width="900" height="260"></canvas>
         <div class="board-hint">اضغط على الكلمة في الأعلى لبدء كتابتها</div>
       </div>
       <div id="wrDone" class="done-msg hidden">✅ أكملت نشاط الكتابة!</div>
@@ -244,7 +266,8 @@ let SETTINGS = {
   memCount: 6, ordCount: 6, wrCount: 6, timer: 30,
   fontFamily: '"Segoe Print", "Comic Sans MS", cursive',
   fontSize: 60, fontWeight: 'bold', fontColor: '#1e293b',
-  writeSpeed: 450, lineColor: '#e2e8f0'
+  writeSpeed: 450, lineColor: '#e2e8f0',
+  memTarget: 3, ordTarget: 3, wrTarget: 3
 };
 
 function selectGrade(grade, btn) {
@@ -264,7 +287,8 @@ async function loadDataForGrade(grade) {
     memCount: 6, ordCount: 6, wrCount: 6, timer: 30,
     fontFamily: '"Segoe Print", "Comic Sans MS", cursive',
     fontSize: 60, fontWeight: 'bold', fontColor: '#1e293b',
-    writeSpeed: 450, lineColor: '#e2e8f0'
+    writeSpeed: 450, lineColor: '#e2e8f0',
+    memTarget: 3, ordTarget: 3, wrTarget: 3
   };
   settingsSnap.forEach(d => {
     const data = d.data();
@@ -284,7 +308,10 @@ async function startAsStudent() {
 
   session = {
     name, grade: currentGrade, date: new Date().toISOString(),
-    memory: null, order: null, write: null
+    memory: { count: 0, scores: [] },
+    order: { count: 0, scores: [] },
+    write: { count: 0, scores: [] },
+    saved: false
   };
 
   showScreen('studentScreen');
@@ -306,6 +333,7 @@ async function startAsStudent() {
   document.getElementById('pill-order').classList.remove('done');
   document.getElementById('pill-write').classList.remove('done');
 
+  updateAllCounters();
   initMemoryGame();
   initOrderGame();
   initWriteGame();
@@ -338,15 +366,35 @@ document.addEventListener('click', e => {
   }
 });
 
+// ===== عدّادات الإنجاز =====
+function updateAllCounters() {
+  updateCounter('mem', 'memTarget');
+  updateCounter('ord', 'ordTarget');
+  updateCounter('wr', 'wrTarget');
+}
+
+function updateCounter(key, targetKey) {
+  const el = document.getElementById(key + 'Counter');
+  if (!el) return;
+  const count = session[key].count;
+  const target = SETTINGS[targetKey];
+  el.textContent = `${count}/${target}`;
+  el.classList.toggle('done', count >= target);
+  const pill = document.getElementById('pill-' + (key === 'wr' ? 'write' : key));
+  if (pill) pill.classList.toggle('done', count >= target);
+}
+
 // ===== لعبة الذاكرة =====
-let memState = { cards: [], flipped: [], matched: 0, moves: 0, lock: false, totalPairs: 0 };
+let memState = { cards: [], flipped: [], matched: 0, moves: 0, lock: false, totalPairs: 0, active: false };
 
 function initMemoryGame() {
-  const words = WORDS.slice(0, Math.min(SETTINGS.memCount, 12));
-  memState = { cards: [], flipped: [], matched: 0, moves: 0, lock: false, totalPairs: words.length };
+  // 🎲 اختيار عشوائي من كل الكلمات المتاحة
+  const allShuffled = shuffle([...WORDS]);
+  const words = allShuffled.slice(0, Math.min(SETTINGS.memCount, 12));
+
+  memState = { cards: [], flipped: [], matched: 0, moves: 0, lock: false, totalPairs: words.length, active: true };
   const pairCards = [];
   words.forEach((w, i) => {
-    // كل بطاقة تحمل الكلمة الإنجليزية (للنطق) بغض النظر عن نوعها
     pairCards.push({ pairId: i, type: 'en', text: w.en, word: w.en });
     pairCards.push({ pairId: i, type: 'ar', text: w.ar, word: w.en });
   });
@@ -357,6 +405,11 @@ function initMemoryGame() {
   document.getElementById('memFound').textContent = 0;
   document.getElementById('memDone').classList.add('hidden');
   renderMemoryGrid();
+}
+
+function restartMemory() {
+  if (!confirm('إعادة لعب الذاكرة؟ ستأتي كلمات جديدة عشوائية.')) return;
+  initMemoryGame();
 }
 
 function renderMemoryGrid() {
@@ -375,14 +428,8 @@ function flipCard(idx, el) {
   if (memState.lock || el.classList.contains('flipped') || el.classList.contains('matched')) return;
   const card = memState.cards[idx];
   el.classList.add('flipped');
-  if (card.type === 'en') {
-    el.classList.add('en');
-    el.textContent = card.text;
-  } else {
-    el.classList.add('ar');
-    el.textContent = card.text;
-  }
-  // 🔊 نطق الكلمة الإنجليزية في كلتا الحالتين (إنجليزية أو عربية)
+  if (card.type === 'en') { el.classList.add('en'); el.textContent = card.text; }
+  else { el.classList.add('ar'); el.textContent = card.text; }
   speak(card.word);
 
   memState.flipped.push({ idx, el, card });
@@ -411,29 +458,40 @@ function flipCard(idx, el) {
 }
 
 function finishMemory() {
+  if (!memState.active) return;
+  memState.active = false;
   document.getElementById('memDone').classList.remove('hidden');
   const score = Math.max(0, Math.round((memState.totalPairs / memState.moves) * 100));
-  session.memory = { score, moves: memState.moves, totalPairs: memState.totalPairs };
-  document.getElementById('pill-memory').classList.add('done');
+  session.memory.count++;
+  session.memory.scores.push(score);
+  updateCounter('mem', 'memTarget');
   checkAllDone();
 }
 
-// ===== ترتيب الحروف (LTR + تحقق عند الانتهاء) =====
+// ===== ترتيب الحروف =====
 let ordState = {
   words: [], index: 0, current: null,
-  answer: [], letters: [], timer: null, timeLeft: 0, score: 0, locked: false
+  answer: [], letters: [], timer: null, timeLeft: 0, score: 0, locked: false, active: false
 };
 
 function initOrderGame() {
-  ordState.words = WORDS.slice(0, SETTINGS.ordCount);
-  ordState.index = 0; ordState.score = 0;
+  // 🎲 اختيار عشوائي
+  ordState.words = shuffle([...WORDS]).slice(0, SETTINGS.ordCount);
+  ordState.index = 0; ordState.score = 0; ordState.active = true; ordState.locked = false;
   document.getElementById('ordTotal').textContent = ordState.words.length;
   document.getElementById('ordDone').classList.add('hidden');
   loadOrderWord();
 }
 
+function restartOrder() {
+  if (!confirm('إعادة لعب ترتيب الحروف؟ ستأتي كلمات جديدة عشوائية.')) return;
+  clearInterval(ordState.timer);
+  initOrderGame();
+}
+
 function loadOrderWord() {
   clearInterval(ordState.timer);
+  if (!ordState.active) return;
   if (ordState.index >= ordState.words.length) { finishOrder(); return; }
   const w = ordState.words[ordState.index];
   ordState.current = w; ordState.answer = []; ordState.locked = false;
@@ -451,7 +509,7 @@ function startOrderTimer() {
   document.getElementById('ordTimer').textContent = ordState.timeLeft;
   clearInterval(ordState.timer);
   ordState.timer = setInterval(() => {
-    if (ordState.locked) return;
+    if (ordState.locked || !ordState.active) return;
     ordState.timeLeft--;
     document.getElementById('ordTimer').textContent = ordState.timeLeft;
     if (ordState.timeLeft <= 0) {
@@ -480,7 +538,7 @@ function renderLetterBank() {
 }
 
 function pickLetter(i, btn) {
-  if (ordState.locked || btn.classList.contains('used')) return;
+  if (ordState.locked || !ordState.active || btn.classList.contains('used')) return;
   ordState.answer.push(ordState.letters[i]);
   btn.classList.add('used');
   renderOrderSlots();
@@ -518,20 +576,24 @@ function showOrderResult(isCorrect, timedOut) {
 function speakCurrentOrderWord() { if (ordState.current) speak(ordState.current.en); }
 
 function finishOrder() {
+  if (!ordState.active) return;
+  ordState.active = false;
   clearInterval(ordState.timer);
   document.getElementById('ordDone').classList.remove('hidden');
   const score = Math.round((ordState.score / ordState.words.length) * 100);
-  session.order = { score, correct: ordState.score, total: ordState.words.length };
-  document.getElementById('pill-order').classList.add('done');
+  session.order.count++;
+  session.order.scores.push(score);
+  updateCounter('ord', 'ordTarget');
   checkAllDone();
 }
 
 // ===== نشاط الكتابة =====
-let wrState = { words: [], index: 0, current: null, animating: false, timer: null };
+let wrState = { words: [], index: 0, current: null, animating: false, timer: null, active: false };
 
 function initWriteGame() {
-  wrState.words = WORDS.slice(0, SETTINGS.wrCount);
-  wrState.index = 0;
+  // 🎲 اختيار عشوائي
+  wrState.words = shuffle([...WORDS]).slice(0, SETTINGS.wrCount);
+  wrState.index = 0; wrState.active = true;
   document.getElementById('wrTotal').textContent = wrState.words.length;
   document.getElementById('wrDone').classList.add('hidden');
   renderWordList();
@@ -539,11 +601,25 @@ function initWriteGame() {
   document.getElementById('wrIndex').textContent = '—';
 }
 
+function restartWrite() {
+  if (!confirm('إعادة نشاط الكتابة؟ ستأتي كلمات جديدة عشوائية.')) return;
+  if (wrState.timer) clearTimeout(wrState.timer);
+  wrState.current = null; wrState.animating = false;
+  initWriteGame();
+}
+
 function renderWordList() {
   const list = document.getElementById('wordList'); list.innerHTML = '';
   wrState.words.forEach((w, i) => {
     const chip = document.createElement('div');
     chip.className = 'word-chip';
+    // 📏 تحديد فئة الطول حسب عدد الأحرف
+    const len = w.en.length;
+    let lenClass = '';
+    if (len >= 8) lenClass = 'xlong';
+    else if (len >= 6) lenClass = 'long';
+    chip.dataset.len = lenClass;
+
     chip.innerHTML = `<div class="en">${w.en}</div><div class="ar">${w.ar}</div>`;
     chip.onclick = () => selectWriteWord(i, chip);
     list.appendChild(chip);
@@ -551,7 +627,7 @@ function renderWordList() {
 }
 
 function selectWriteWord(i, chip) {
-  if (chip.classList.contains('done')) return;
+  if (!wrState.active || chip.classList.contains('done')) return;
   document.querySelectorAll('.word-chip').forEach(c => c.classList.remove('active'));
   chip.classList.add('active');
   wrState.index = i; wrState.current = wrState.words[i];
@@ -568,24 +644,40 @@ function clearCanvas() {
   g.clearRect(0, 0, c.width, c.height);
   g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
   g.strokeStyle = SETTINGS.lineColor || '#e2e8f0'; g.lineWidth = 1;
-  for (let y = 60; y < c.height; y += 60) {
+  for (let y = 70; y < c.height; y += 70) {
     g.beginPath(); g.moveTo(0, y); g.lineTo(c.width, y); g.stroke();
   }
 }
 
 function animateWriting() {
-  if (wrState.animating) return;
+  if (wrState.animating || !wrState.active) return;
   wrState.animating = true;
   const word = wrState.current.en;
   const g = ctx();
-  const fontSize = SETTINGS.fontSize || 60;
-  const startX = 40;
-  const charWidth = Math.max(fontSize * 0.75, 30);
-  const baselineY = 130;
+  const c = canvas();
+  const wordLen = word.length;
+
+  // 📏 حساب حجم الخط ديناميكياً حسب طول الكلمة وعرض اللوح
+  const baseFontSize = SETTINGS.fontSize || 60;
+  const availableWidth = c.width - 80; // هامش 40 من كل جانب
+  // نبدأ بحجم المدير، وإذا لم تكف المساحة نصغّر
+  let fontSize = baseFontSize;
+  // تقدير عرض الحرف ≈ 0.65 × حجم الخط
+  const estimatedCharWidth = fontSize * 0.7;
+  const totalNeeded = wordLen * estimatedCharWidth;
+  if (totalNeeded > availableWidth) {
+    fontSize = Math.floor(availableWidth / (wordLen * 0.7));
+    fontSize = Math.max(fontSize, 24); // حد أدنى 24px
+  }
+
+  const charWidth = Math.max(fontSize * 0.72, 26);
+  const totalTextWidth = charWidth * wordLen;
+  const startX = (c.width - totalTextWidth) / 2 + charWidth / 2; // توسيط
+  const baselineY = Math.floor(c.height * 0.55);
   let pos = 0;
 
   function drawNext() {
-    if (!wrState.current) { wrState.animating = false; return; }
+    if (!wrState.current || !wrState.active) { wrState.animating = false; return; }
     if (pos >= word.length) {
       wrState.animating = false;
       const chip = document.querySelectorAll('.word-chip')[wrState.index];
@@ -609,8 +701,9 @@ function drawHandChar(g, ch, x, baselineY, fontSize) {
   g.textAlign = 'center';
   g.textBaseline = 'alphabetic';
   g.fillText(ch, x, baselineY);
+  // مؤثر اليد
   g.beginPath();
-  g.arc(x, baselineY - fontSize * 0.35, Math.max(12, fontSize * 0.22), 0, Math.PI * 2);
+  g.arc(x, baselineY - fontSize * 0.35, Math.max(10, fontSize * 0.22), 0, Math.PI * 2);
   g.fillStyle = 'rgba(59,130,246,0.25)';
   g.fill();
   g.restore();
@@ -632,26 +725,47 @@ function playWriteSound() {
 }
 
 function checkWriteComplete() {
+  if (!wrState.active) return;
   const done = document.querySelectorAll('.word-chip.done').length;
   if (done === wrState.words.length) {
+    wrState.active = false;
     document.getElementById('wrDone').classList.remove('hidden');
-    session.write = { score: 100, completed: done, total: wrState.words.length };
-    document.getElementById('pill-write').classList.add('done');
+    session.write.count++;
+    session.write.scores.push(100);
+    updateCounter('wr', 'wrTarget');
     checkAllDone();
   }
 }
 
 // ===== حفظ النتيجة =====
 async function checkAllDone() {
-  if (session.memory && session.order && session.write) {
-    const total = Math.round((session.memory.score + session.order.score + session.write.score) / 3);
+  if (session.saved) return;
+  if (session.memory.count >= SETTINGS.memTarget &&
+      session.order.count >= SETTINGS.ordTarget &&
+      session.write.count >= SETTINGS.wrTarget) {
+    session.saved = true;
+    const avg = arr => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : 0;
+    const memAvg = avg(session.memory.scores);
+    const ordAvg = avg(session.order.scores);
+    const wrAvg = avg(session.write.scores);
+    const total = Math.round((memAvg + ordAvg + wrAvg) / 3);
+
     const record = {
-      name: session.name, grade: session.grade, date: session.date,
-      memory: session.memory.score, order: session.order.score,
-      write_score: session.write.score, total
+      name: session.name,
+      grade: session.grade,
+      date: session.date,
+      memory_count: session.memory.count,
+      memory_score: memAvg,
+      order_count: session.order.count,
+      order_score: ordAvg,
+      write_count: session.write.count,
+      write_score: wrAvg,
+      total
     };
     await addDoc(collection(db, "results"), record);
-    setTimeout(() => alert(`🎉 أحسنت يا ${session.name}!\nنتيجتك النهائية: ${total}%`), 300);
+    setTimeout(() => {
+      alert(`🎉 أحسنت يا ${session.name}!\nأكملت جميع الأنشطة المطلوبة.\nنتيجتك النهائية: ${total}%`);
+    }, 300);
   }
 }
 
@@ -667,6 +781,9 @@ window.selectGrade = selectGrade;
 window.startAsStudent = startAsStudent;
 window.logout = logout;
 window.speakCurrentOrderWord = speakCurrentOrderWord;
+window.restartMemory = restartMemory;
+window.restartOrder = restartOrder;
+window.restartWrite = restartWrite;
 </script>
 </body>
 </html>
