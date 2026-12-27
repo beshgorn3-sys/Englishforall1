@@ -50,8 +50,6 @@ body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
 .grade-tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px;
   background: #3b82f6; color: #fff; }
 hr { border: none; border-top: 1px solid #334155; margin: 12px 0; }
-.count-badge { display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 12px;
-  background: #16a34a; color: #fff; }
 </style>
 </head>
 <body>
@@ -97,13 +95,6 @@ hr { border: none; border-top: 1px solid #334155; margin: 12px 0; }
 
       <hr>
 
-      <h3>🏆 شروط الإنجاز</h3>
-      <label>عدد مرات إتمام لعبة الذاكرة المطلوبة: <input type="number" id="setMemTarget" min="1" max="20" value="3"></label>
-      <label>عدد مرات إتمام ترتيب الحروف المطلوبة: <input type="number" id="setOrdTarget" min="1" max="20" value="3"></label>
-      <label>عدد مرات إتمام نشاط الكتابة المطلوبة: <input type="number" id="setWrTarget" min="1" max="20" value="3"></label>
-
-      <hr>
-
       <h3>✍️ تنسيق لوح الكتابة</h3>
       <label>نمط الخط:
         <select id="setFontFamily">
@@ -142,9 +133,8 @@ hr { border: none; border-top: 1px solid #334155; margin: 12px 0; }
     <div id="resultsEmpty" class="empty">لا توجد نتائج بعد.</div>
     <table class="data-table">
       <thead><tr>
-        <th>#</th><th>الطالب</th><th>الصف</th>
-        <th>الذاكرة</th><th>الحروف</th><th>الكتابة</th>
-        <th>المجموع</th><th>التاريخ</th><th>حذف</th>
+        <th>#</th><th>الطالب</th><th>الصف</th><th>الذاكرة</th><th>الحروف</th>
+        <th>الكتابة</th><th>المجموع</th><th>التاريخ</th><th>حذف</th>
       </tr></thead>
       <tbody id="resultsTable"></tbody>
     </table>
@@ -236,7 +226,6 @@ async function loadSettingsUI() {
   const snap = await getDocs(collection(db, "settings"));
   let s = {
     memCount: 6, ordCount: 6, wrCount: 6, timer: 30,
-    memTarget: 3, ordTarget: 3, wrTarget: 3,
     fontFamily: '"Segoe Print", "Comic Sans MS", cursive',
     fontSize: 60, fontWeight: 'bold', fontColor: '#1e293b',
     writeSpeed: 450, lineColor: '#e2e8f0'
@@ -249,9 +238,6 @@ async function loadSettingsUI() {
   document.getElementById('setOrdCount').value = s.ordCount;
   document.getElementById('setWrCount').value = s.wrCount;
   document.getElementById('setTimer').value = s.timer;
-  document.getElementById('setMemTarget').value = s.memTarget;
-  document.getElementById('setOrdTarget').value = s.ordTarget;
-  document.getElementById('setWrTarget').value = s.wrTarget;
   document.getElementById('setFontFamily').value = s.fontFamily;
   document.getElementById('setFontSize').value = s.fontSize;
   document.getElementById('setFontWeight').value = s.fontWeight;
@@ -267,9 +253,6 @@ async function saveSettings() {
     ordCount: +document.getElementById('setOrdCount').value || 6,
     wrCount: +document.getElementById('setWrCount').value || 6,
     timer: +document.getElementById('setTimer').value || 30,
-    memTarget: +document.getElementById('setMemTarget').value || 3,
-    ordTarget: +document.getElementById('setOrdTarget').value || 3,
-    wrTarget: +document.getElementById('setWrTarget').value || 3,
     fontFamily: document.getElementById('setFontFamily').value,
     fontSize: +document.getElementById('setFontSize').value || 60,
     fontWeight: document.getElementById('setFontWeight').value,
@@ -299,9 +282,9 @@ async function renderResults() {
       <td>${i + 1}</td>
       <td>${r.name}</td>
       <td><span class="grade-tag">${r.grade === 5 ? 'خامس' : 'سادس'}</span></td>
-      <td>${r.memory_score}% <span class="count-badge">×${r.memory_count}</span></td>
-      <td>${r.order_score}% <span class="count-badge">×${r.order_count}</span></td>
-      <td>${r.write_score}% <span class="count-badge">×${r.write_count}</span></td>
+      <td>${r.memory}%</td>
+      <td>${r.order}%</td>
+      <td>${r.write_score}%</td>
       <td><b>${r.total}%</b></td>
       <td>${d}</td>
       <td><button class="btn small danger" onclick="deleteResult('${r.id}')">🗑</button></td>`;
