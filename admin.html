@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة المدير</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  background: linear-gradient(135deg, #1e293b, #334155); color: #e2e8f0; min-height: 100vh; padding: 20px; }
+.container { max-width: 1100px; margin: 0 auto; }
+.topbar { display: flex; justify-content: space-between; align-items: center;
+  background: #0f172a; padding: 14px 20px; border-radius: 12px; margin-bottom: 16px; }
+.grade-selector { display: flex; gap: 10px; margin-bottom: 16px; background: #0f172a;
+  padding: 12px; border-radius: 12px; }
+.grade-sel-btn { flex: 1; padding: 14px; border-radius: 10px; border: 2px solid #475569;
+  background: #1e293b; color: #cbd5e1; cursor: pointer; font-size: 16px; font-weight: 700; }
+.grade-sel-btn.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.tab { padding: 10px 18px; border-radius: 10px 10px 0 0; background: #1e293b;
+  border: 1px solid #475569; color: #cbd5e1; cursor: pointer; font-size: 15px; font-weight: 600; }
+.tab.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.btn { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer;
+  font-size: 15px; font-weight: 600; transition: .2s; }
+.btn.primary { background: #3b82f6; color: #fff; }
+.btn.primary:hover { background: #2563eb; }
+.btn.success { background: #16a34a; color: #fff; }
+.btn.success:hover { background: #15803d; }
+.btn.danger { background: #ef4444; color: #fff; }
+.btn.small { padding: 6px 12px; font-size: 13px; }
+.admin-form { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.admin-form input { padding: 10px; border-radius: 8px; border: 1px solid #475569;
+  background: #0f172a; color: #fff; font-size: 15px; flex: 1; min-width: 150px; }
+.data-table { width: 100%; border-collapse: collapse; background: #0f172a;
+  border-radius: 10px; overflow: hidden; }
+.data-table th, .data-table td { padding: 10px 8px; border-bottom: 1px solid #334155; text-align: center; font-size: 14px; }
+.data-table th { background: #1e293b; color: #94a3b8; }
+.data-table th.mem-col { background: #0c4a6e; color: #7dd3fc; }
+.data-table th.ord-col { background: #713f12; color: #fcd34d; }
+.data-table th.wr-col { background: #14532d; color: #86efac; }
+.settings-box { display: flex; flex-direction: column; gap: 14px;
+  background: #0f172a; padding: 20px; border-radius: 10px; max-width: 620px; }
+.settings-box h3 { color: #3b82f6; margin-bottom: 4px; }
+.settings-box label { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.settings-box input[type="number"], .settings-box input[type="text"] {
+  padding: 8px; border-radius: 6px; border: 1px solid #475569;
+  background: #1e293b; color: #fff; width: 220px; }
+.settings-box input[type="number"] { width: 100px; }
+.settings-box select { padding: 8px; border-radius: 6px; border: 1px solid #475569;
+  background: #1e293b; color: #fff; min-width: 220px; }
+.color-row input[type="color"] { width: 50px; height: 36px; padding: 2px;
+  border: 1px solid #475569; border-radius: 6px; background: #1e293b; cursor: pointer; }
+.empty { text-align: center; padding: 30px; color: #94a3b8; }
+.loading { text-align: center; padding: 30px; color: #94a3b8; }
+.grade-tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px;
+  background: #3b82f6; color: #fff; }
+hr { border: none; border-top: 1px solid #334155; margin: 12px 0; }
+.hint { font-size: 12px; color: #94a3b8; padding: 6px 10px; background: #1e293b;
+  border-radius: 6px; margin-top: 4px; }
+.export-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.result-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.result-score { font-weight: 700; font-size: 16px; }
+.result-count { font-size: 12px; padding: 2px 8px; border-radius: 10px;
+  background: #334155; color: #cbd5e1; font-weight: 600; }
+.result-count.mem { background: #0c4a6e; color: #7dd3fc; }
+.result-count.ord { background: #713f12; color: #fcd34d; }
+.result-count.wr { background: #14532d; color: #86efac; }
+.total-badge { display: inline-block; padding: 4px 12px; border-radius: 10px;
+  background: #1e40af; color: #fff; font-weight: 700; font-size: 16px; }
+.stats-bar { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.stat-card { flex: 1; min-width: 140px; background: #0f172a; padding: 12px 16px;
+  border-radius: 10px; text-align: center; }
+.stat-card .stat-num { font-size: 24px; font-weight: 700; color: #3b82f6; }
+.stat-card .stat-label { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+
+/* ===== PDF Export Area ===== */
+#pdfExportArea {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 297mm; /* A4 landscape */
+  padding: 15mm;
+  background: #fff;
+  color: #1e293b;
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+}
+#pdfExportArea.light { background: #fff; color: #1e293b; }
+#pdfExportArea.dark  { background: #0f172a; color: #e2e8f0; }
+
+.pdf-cover { text-align: center; padding: 20px 0; border-bottom: 3px solid #3b82f6; margin-bottom: 20px; }
+.pdf-cover h1 { font-size: 28px; color: #3b82f6; margin-bottom: 8px; }
+.pdf-cover .subtitle { font-size: 16px; margin-bottom: 4px; }
+.pdf-cover .meta { font-size: 13px; opacity: .8; }
+
+.pdf-stats { display: flex; gap: 16px; margin-bottom: 20px; justify-content: center; }
+.pdf-stat-box { flex: 1; max-width: 200px; padding: 12px; border-radius: 10px;
+  background: rgba(59,130,246,0.1); border: 1px solid #3b82f6; text-align: center; }
+.pdf-stat-box .num { font-size: 24px; font-weight: 700; color: #3b82f6; }
+.pdf-stat-box .lbl { font-size: 13px; opacity: .8; }
+
+#pdfExportArea table { width: 100%; border-collapse: collapse; font-size: 12px; }
+#pdfExportArea thead th {
+  background: #3b82f6; color: #fff; padding: 10px 6px;
+  font-weight: 700; text-align: center; border: 1px solid rgba(255,255,255,0.2);
+}
+#pdfExportArea tbody td {
+  padding: 8px 6px; text-align: center;
+  border: 1px solid rgba(148,163,184,0.3);
+}
+#pdfExportArea.light tbody tr:nth-child(even) td { background: #f1f5f9; }
+#pdfExportArea.dark  tbody tr:nth-child(even) td { background: rgba(255,255,255,0.03); }
+#pdfExportArea .pdf-total { font-weight: 700; color: #3b82f6; }
+#pdfExportArea .pdf-count { font-size: 11px; opacity: .8; }
+
+.pdf-footer { margin-top: 20px; padding-top: 12px; border-top: 2px solid #3b82f6;
+  text-align: center; font-size: 12px; opacity: .7; }
+
+@media (max-width: 700px) {
+  .data-table { font-size: 12px; }
+  .data-table th, .data-table td { padding: 6px 4px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="topbar">
+    <div>👨‍💼 لوحة المدير</div>
+    <button class="btn small" onclick="location.reload()">تحديث</button>
+  </header>
+
+  <div class="grade-selector">
+    <button class="grade-sel-btn active" data-grade="5" onclick="switchGrade(5, this)">📚 الصف الخامس</button>
+    <button class="grade-sel-btn" data-grade="6" onclick="switchGrade(6, this)">📚 الصف السادس</button>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-admin-tab="words">📝 إدارة الكلمات</button>
+    <button class="tab" data-admin-tab="settings">⚙️ الإعدادات</button>
+    <button class="tab" data-admin-tab="results">📊 النتائج</button>
+    <button class="tab" data-admin-tab="export">📤 إعدادات التصدير</button>
+  </nav>
+
+  <!-- الكلمات -->
+  <section id="admin-words" class="tab-content active">
+    <div class="admin-form">
+      <input id="newEn" placeholder="الكلمة الإنجليزية">
+      <input id="newAr" placeholder="الترجمة العربية">
+      <button class="btn primary" onclick="addWord()">➕ إضافة</button>
+    </div>
+    <div id="wordsCount" class="hint" style="display:none"></div>
+    <div id="wordsLoading" class="loading">جاري التحميل...</div>
+    <table class="data-table">
+      <thead><tr><th>#</th><th>English</th><th>العربية</th><th>إجراء</th></tr></thead>
+      <tbody id="wordsTable"></tbody>
+    </table>
+  </section>
+
+  <!-- الإعدادات -->
+  <section id="admin-settings" class="tab-content">
+    <div class="settings-box">
+      <h3>⚙️ إعدادات الألعاب</h3>
+      <label>عدد كلمات لعبة الذاكرة (أزواج): <input type="number" id="setMemCount" min="2" max="12" value="6"></label>
+      <label>عدد كلمات ترتيب الحروف: <input type="number" id="setOrdCount" min="1" max="20" value="6"></label>
+      <label>عدد كلمات نشاط الكتابة: <input type="number" id="setWrCount" min="1" max="20" value="6"></label>
+      <label>زمن كل كلمة (ثانية): <input type="number" id="setTimer" min="5" max="120" value="30"></label>
+
+      <hr>
+
+      <h3>🏆 شروط الإنجاز</h3>
+      <label>عدد مرات إتمام الذاكرة المطلوبة: <input type="number" id="setMemTarget" min="1" max="20" value="3"></label>
+      <label>عدد مرات إتمام الحروف المطلوبة: <input type="number" id="setOrdTarget" min="1" max="20" value="3"></label>
+      <label>عدد مرات إتمام الكتابة المطلوبة: <input type="number" id="setWrTarget" min="1" max="20" value="3"></label>
+
+      <hr>
+
+      <h3>✍️ تنسيق لوح الكتابة</h3>
+      <label>نمط الخط:
+        <select id="setFontFamily">
+          <option value='"Segoe Print", "Comic Sans MS", cursive'>Segoe Print (يدوي)</option>
+          <option value='"Comic Sans MS", cursive'>Comic Sans MS</option>
+          <option value='Arial, sans-serif'>Arial</option>
+          <option value='"Times New Roman", serif'>Times New Roman</option>
+          <option value='"Courier New", monospace'>Courier New</option>
+          <option value='"Brush Script MT", cursive'>Brush Script</option>
+          <option value='"Lucida Handwriting", cursive'>Lucida Handwriting</option>
+        </select>
+      </label>
+      <label>حجم الخط (px): <input type="number" id="setFontSize" min="20" max="120" value="60"></label>
+      <label>سماكة الخط:
+        <select id="setFontWeight">
+          <option value="normal">عادي</option>
+          <option value="bold" selected>عريض</option>
+        </select>
+      </label>
+      <label>لون الخط:
+        <span class="color-row"><input type="color" id="setFontColor" value="#1e293b"></span>
+      </label>
+      <label>سرعة الكتابة (ms لكل حرف):
+        <input type="number" id="setWriteSpeed" min="100" max="2000" step="50" value="450">
+      </label>
+      <label>لون خطوط الدفتر:
+        <span class="color-row"><input type="color" id="setLineColor" value="#e2e8f0"></span>
+      </label>
+
+      <button class="btn primary" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+    </div>
+  </section>
+
+  <!-- النتائج -->
+  <section id="admin-results" class="tab-content">
+    <div id="statsBar" class="stats-bar" style="display:none">
+      <div class="stat-card">
+        <div class="stat-num" id="statStudents">0</div>
+        <div class="stat-label">عدد الطلاب</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statAvgTotal">0%</div>
+        <div class="stat-label">متوسط النتائج</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statTotalPlays">0</div>
+        <div class="stat-label">إجمالي مرات الإنجاز</div>
+      </div>
+    </div>
+
+    <div class="export-bar">
+      <button class="btn success" onclick="exportCSV()">📄 تصدير CSV</button>
+      <button class="btn success" onclick="exportPDF()">📕 تصدير PDF</button>
+    </div>
+
+    <div id="resultsEmpty" class="empty">لا توجد نتائج بعد.</div>
+
+    <table class="data-table">
+      <thead><tr>
+        <th>#</th>
+        <th>الطالب</th>
+        <th>الصف</th>
+        <th class="mem-col">🎴 الذاكرة</th>
+        <th class="ord-col">🔤 الحروف</th>
+        <th class="wr-col">✍️ الكتابة</th>
+        <th>المجموع</th>
+        <th>آخر إنجاز</th>
+        <th>حذف</th>
+      </tr></thead>
+      <tbody id="resultsTable"></tbody>
+    </table>
+  </section>
+
+  <!-- إعدادات التصدير -->
+  <section id="admin-export" class="tab-content">
+    <div class="settings-box">
+      <h3>📤 إعدادات تصدير التقرير</h3>
+      <label>عنوان التقرير:
+        <input type="text" id="expTitle" value="سجل نتائج الطلاب">
+      </label>
+      <label>اسم المدرسة (اختياري):
+        <input type="text" id="expSchool" value="">
+      </label>
+      <label>اسم المعلم (اختياري):
+        <input type="text" id="expTeacher" value="">
+      </label>
+      <label>تذييل التقرير:
+        <input type="text" id="expFooter" value="منصة تعلم الإنجليزية التفاعلية">
+      </label>
+
+      <hr>
+
+      <h3>🎨 التنسيق</h3>
+      <label>نمط PDF:
+        <select id="expStyle">
+          <option value="light">☀️ فاتح (مناسب للطباعة)</option>
+          <option value="dark">🌙 داكن (للشاشة)</option>
+        </select>
+      </label>
+      <label>اتجاه PDF:
+        <select id="expOrientation">
+          <option value="landscape">📏 أفقي (Landscape)</option>
+          <option value="portrait">📐 عمودي (Portrait)</option>
+        </select>
+      </label>
+      <label>حجم الخط في PDF:
+        <select id="expFontSize">
+          <option value="small">صغير</option>
+          <option value="medium" selected>متوسط</option>
+          <option value="large">كبير</option>
+        </select>
+      </label>
+      <label>لون رأس الجدول:
+        <span class="color-row"><input type="color" id="expHeaderColor" value="#3b82f6"></span>
+      </label>
+
+      <hr>
+
+      <h3>🔧 خيارات</h3>
+      <label>إظهار الإحصائيات في رأس PDF:
+        <select id="expShowStats">
+          <option value="yes" selected>نعم</option>
+          <option value="no">لا</option>
+        </select>
+      </label>
+      <label>إظهار عمود التاريخ:
+        <select id="expShowDate">
+          <option value="yes" selected>نعم</option>
+          <option value="no">لا</option>
+        </select>
+      </label>
+
+      <button class="btn primary" onclick="saveExportSettings()">💾 حفظ إعدادات التصدير</button>
+    </div>
+  </section>
+</div>
+
+<!-- ===== منطقة التصدير (مخفية) ===== -->
+<div id="pdfExportArea" class="light" style="display:none">
+  <!-- يتم بناؤها ديناميكياً -->
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, getDocs, addDoc, deleteDoc, doc, setDoc, query, where }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDzCyEUs5VDjqz7JjeMft3Sxlc0y3aFTxU",
+  authDomain: "anouncements-6d174.firebaseapp.com",
+  projectId: "anouncements-6d174",
+  storageBucket: "anouncements-6d174.firebasestorage.app",
+  messagingSenderId: "262735133018",
+  appId: "1:262735133018:web:a3b09adb5f19fb71f85b63"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let currentGrade = 5;
+let wordsCountCache = 0;
+let lastResultsCache = [];
+let exportSettings = {
+  title: 'سجل نتائج الطلاب',
+  school: '',
+  teacher: '',
+  footer: 'منصة تعلم الإنجليزية التفاعلية',
+  style: 'light',
+  orientation: 'landscape',
+  fontSize: 'medium',
+  headerColor: '#3b82f6',
+  showStats: 'yes',
+  showDate: 'yes'
+};
+
+function switchGrade(grade, btn) {
+  currentGrade = grade;
+  document.querySelectorAll('.grade-sel-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAdminWords();
+  loadSettingsUI();
+  renderResults();
+}
+
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('tab') && e.target.dataset.adminTab) {
+    document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+    e.target.classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('admin-' + e.target.dataset.adminTab).classList.add('active');
+    if (e.target.dataset.adminTab === 'results') renderResults();
+    if (e.target.dataset.adminTab === 'export') loadExportSettingsUI();
+  }
+});
+
+// ===== الكلمات =====
+async function renderAdminWords() {
+  const tbody = document.getElementById('wordsTable');
+  const loading = document.getElementById('wordsLoading');
+  const countEl = document.getElementById('wordsCount');
+  tbody.innerHTML = ''; loading.style.display = 'block';
+  const q = query(collection(db, "words"), where("grade", "==", currentGrade));
+  const snap = await getDocs(q);
+  const words = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  loading.style.display = 'none';
+  wordsCountCache = words.length;
+
+  countEl.style.display = 'block';
+  countEl.textContent = `📊 عدد الكلمات المتاحة لهذا الصف: ${words.length} كلمة (التطبيق يختار منها عشوائياً في كل جولة)`;
+
+  if (!words.length) {
+    tbody.innerHTML = '<tr><td colspan="4" style="color:#94a3b8;padding:20px">لا توجد كلمات لهذا الصف بعد</td></tr>';
+    return;
+  }
+  words.forEach((w, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i + 1}</td>
+      <td style="direction:ltr">${w.en}</td>
+      <td>${w.ar}</td>
+      <td>
+        <button class="btn small primary" onclick="speakWord('${w.en.replace(/'/g, "\\'")}')">🔊</button>
+        <button class="btn small danger" onclick="deleteWord('${w.id}')">🗑</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+async function addWord() {
+  const en = document.getElementById('newEn').value.trim();
+  const ar = document.getElementById('newAr').value.trim();
+  if (!en || !ar) { alert('أدخل الكلمة والترجمة'); return; }
+  await addDoc(collection(db, "words"), { en, ar, grade: currentGrade });
+  document.getElementById('newEn').value = '';
+  document.getElementById('newAr').value = '';
+  renderAdminWords();
+}
+
+async function deleteWord(id) {
+  if (!confirm('حذف هذه الكلمة؟')) return;
+  await deleteDoc(doc(db, "words", id));
+  renderAdminWords();
+}
+
+// ===== الإعدادات =====
+async function loadSettingsUI() {
+  const snap = await getDocs(collection(db, "settings"));
+  let s = {
+    memCount: 6, ordCount: 6, wrCount: 6, timer: 30,
+    memTarget: 3, ordTarget: 3, wrTarget: 3,
+    fontFamily: '"Segoe Print", "Comic Sans MS", cursive',
+    fontSize: 60, fontWeight: 'bold', fontColor: '#1e293b',
+    writeSpeed: 450, lineColor: '#e2e8f0'
+  };
+  snap.forEach(d => {
+    const data = d.data();
+    if (data.grade === currentGrade) s = { ...s, ...data };
+  });
+  document.getElementById('setMemCount').value = s.memCount;
+  document.getElementById('setOrdCount').value = s.ordCount;
+  document.getElementById('setWrCount').value = s.wrCount;
+  document.getElementById('setTimer').value = s.timer;
+  document.getElementById('setMemTarget').value = s.memTarget;
+  document.getElementById('setOrdTarget').value = s.ordTarget;
+  document.getElementById('setWrTarget').value = s.wrTarget;
+  document.getElementById('setFontFamily').value = s.fontFamily;
+  document.getElementById('setFontSize').value = s.fontSize;
+  document.getElementById('setFontWeight').value = s.fontWeight;
+  document.getElementById('setFontColor').value = s.fontColor;
+  document.getElementById('setWriteSpeed').value = s.writeSpeed;
+  document.getElementById('setLineColor').value = s.lineColor;
+}
+
+async function saveSettings() {
+  const s = {
+    grade: currentGrade,
+    memCount: +document.getElementById('setMemCount').value || 6,
+    ordCount: +document.getElementById('setOrdCount').value || 6,
+    wrCount: +document.getElementById('setWrCount').value || 6,
+    timer: +document.getElementById('setTimer').value || 30,
+    memTarget: +document.getElementById('setMemTarget').value || 3,
+    ordTarget: +document.getElementById('setOrdTarget').value || 3,
+    wrTarget: +document.getElementById('setWrTarget').value || 3,
+    fontFamily: document.getElementById('setFontFamily').value,
+    fontSize: +document.getElementById('setFontSize').value || 60,
+    fontWeight: document.getElementById('setFontWeight').value,
+    fontColor: document.getElementById('setFontColor').value,
+    writeSpeed: +document.getElementById('setWriteSpeed').value || 450,
+    lineColor: document.getElementById('setLineColor').value
+  };
+
+  const warnings = [];
+  if (s.memCount > wordsCountCache && wordsCountCache > 0) {
+    warnings.push(`عدد كلمات الذاكرة (${s.memCount}) أكبر من المتاح (${wordsCountCache}).`);
+  }
+  if (s.ordCount > wordsCountCache && wordsCountCache > 0) {
+    warnings.push(`عدد كلمات ترتيب الحروف (${s.ordCount}) أكبر من المتاح (${wordsCountCache}).`);
+  }
+  if (s.wrCount > wordsCountCache && wordsCountCache > 0) {
+    warnings.push(`عدد كلمات الكتابة (${s.wrCount}) أكبر من المتاح (${wordsCountCache}).`);
+  }
+  if (warnings.length) {
+    const ok = confirm('⚠️ تحذيرات:\n\n' + warnings.join('\n') + '\n\nهل تريد الحفظ؟');
+    if (!ok) return;
+  }
+
+  await setDoc(doc(db, "settings", "config-" + currentGrade), s);
+  alert('✅ تم حفظ الإعدادات للصف ' + (currentGrade === 5 ? 'الخامس' : 'السادس'));
+}
+
+// ===== إعدادات التصدير =====
+async function loadExportSettingsUI() {
+  const snap = await getDocs(collection(db, "settings"));
+  let s = { ...exportSettings };
+  snap.forEach(d => {
+    const data = d.data();
+    if (data.type === 'export') s = { ...s, ...data };
+  });
+  exportSettings = s;
+  document.getElementById('expTitle').value = s.title;
+  document.getElementById('expSchool').value = s.school;
+  document.getElementById('expTeacher').value = s.teacher;
+  document.getElementById('expFooter').value = s.footer;
+  document.getElementById('expStyle').value = s.style;
+  document.getElementById('expOrientation').value = s.orientation;
+  document.getElementById('expFontSize').value = s.fontSize;
+  document.getElementById('expHeaderColor').value = s.headerColor;
+  document.getElementById('expShowStats').value = s.showStats;
+  document.getElementById('expShowDate').value = s.showDate;
+}
+
+async function saveExportSettings() {
+  const s = {
+    type: 'export',
+    title: document.getElementById('expTitle').value.trim() || 'سجل نتائج الطلاب',
+    school: document.getElementById('expSchool').value.trim(),
+    teacher: document.getElementById('expTeacher').value.trim(),
+    footer: document.getElementById('expFooter').value.trim(),
+    style: document.getElementById('expStyle').value,
+    orientation: document.getElementById('expOrientation').value,
+    fontSize: document.getElementById('expFontSize').value,
+    headerColor: document.getElementById('expHeaderColor').value,
+    showStats: document.getElementById('expShowStats').value,
+    showDate: document.getElementById('expShowDate').value
+  };
+  await setDoc(doc(db, "settings", "export"), s);
+  exportSettings = s;
+  alert('✅ تم حفظ إعدادات التصدير');
+}
+
+// ===== النتائج =====
+async function renderResults() {
+  const tbody = document.getElementById('resultsTable');
+  const empty = document.getElementById('resultsEmpty');
+  const statsBar = document.getElementById('statsBar');
+  tbody.innerHTML = '';
+
+  const q = query(collection(db, "results"), where("grade", "==", currentGrade));
+  const snap = await getDocs(q);
+  const results = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  results.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  lastResultsCache = results;
+
+  if (!results.length) {
+    empty.style.display = 'block';
+    statsBar.style.display = 'none';
+    return;
+  }
+  empty.style.display = 'none';
+  statsBar.style.display = 'flex';
+
+  const totalStudents = results.length;
+  const avgTotal = Math.round(results.reduce((s, r) => s + (r.total || 0), 0) / totalStudents);
+  const totalPlays = results.reduce((s, r) =>
+    s + (r.memory_count || 0) + (r.order_count || 0) + (r.write_count || 0), 0);
+  document.getElementById('statStudents').textContent = totalStudents;
+  document.getElementById('statAvgTotal').textContent = avgTotal + '%';
+  document.getElementById('statTotalPlays').textContent = totalPlays;
+
+  results.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    const d = r.date ? new Date(r.date).toLocaleDateString('ar-EG') : '-';
+    tr.innerHTML = `
+      <td>${i + 1}</td>
+      <td>${r.name}</td>
+      <td><span class="grade-tag">${r.grade === 5 ? 'خامس' : 'سادس'}</span></td>
+      <td>
+        <div class="result-cell">
+          <div class="result-score">${r.memory_score || 0}%</div>
+          <div class="result-count mem">×${r.memory_count || 0}</div>
+        </div>
+      </td>
+      <td>
+        <div class="result-cell">
+          <div class="result-score">${r.order_score || 0}%</div>
+          <div class="result-count ord">×${r.order_count || 0}</div>
+        </div>
+      </td>
+      <td>
+        <div class="result-cell">
+          <div class="result-score">${r.write_score || 0}%</div>
+          <div class="result-count wr">×${r.write_count || 0}</div>
+        </div>
+      </td>
+      <td><span class="total-badge">${r.total || 0}%</span></td>
+      <td>${d}</td>
+      <td><button class="btn small danger" onclick="deleteResult('${r.id}')">🗑</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+async function deleteResult(id) {
+  if (!confirm('حذف سجل هذا الطالب؟')) return;
+  await deleteDoc(doc(db, "results", id));
+  renderResults();
+}
+
+// ===== التصدير =====
+function getGradeLabel() {
+  return currentGrade === 5 ? 'الصف الخامس' : 'الصف السادس';
+}
+
+// ----- CSV -----
+function exportCSV() {
+  if (!lastResultsCache.length) { alert('لا توجد نتائج للتصدير'); return; }
+
+  const s = exportSettings;
+  const dateStr = new Date().toLocaleDateString('ar-EG');
+  const timeStr = new Date().toLocaleTimeString('ar-EG');
+
+  // بناء CSV مع رأس احترافي
+  const lines = [];
+
+  // ترويسة
+  lines.push([s.title]);
+  lines.push(['الصف', getGradeLabel()]);
+  if (s.school) lines.push(['المدرسة', s.school]);
+  if (s.teacher) lines.push(['المعلم', s.teacher]);
+  lines.push(['تاريخ التصدير', dateStr + ' - ' + timeStr]);
+  lines.push([]); // سطر فارغ
+
+  // رأس الجدول
+  const header = ['#', 'الطالب', 'الصف',
+    'الذاكرة (%)', 'مرات الذاكرة',
+    'الحروف (%)', 'مرات الحروف',
+    'الكتابة (%)', 'مرات الكتابة',
+    'المجموع (%)'];
+  if (s.showDate === 'yes') header.push('آخر إنجاز');
+  lines.push(header);
+
+  // البيانات
+  lastResultsCache.forEach((r, i) => {
+    const row = [
+      i + 1,
+      r.name || '',
+      r.grade === 5 ? 'خامس' : 'سادس',
+      r.memory_score || 0,
+      r.memory_count || 0,
+      r.order_score || 0,
+      r.order_count || 0,
+      r.write_score || 0,
+      r.write_count || 0,
+      r.total || 0
+    ];
+    if (s.showDate === 'yes') {
+      row.push(r.date ? new Date(r.date).toLocaleDateString('ar-EG') : '-');
+    }
+    lines.push(row);
+  });
+
+  // إحصائيات أسفل الملف
+  const totalStudents = lastResultsCache.length;
+  const avgTotal = Math.round(lastResultsCache.reduce((s, r) => s + (r.total || 0), 0) / totalStudents);
+  const totalPlays = lastResultsCache.reduce((s, r) =>
+    s + (r.memory_count || 0) + (r.order_count || 0) + (r.write_count || 0), 0);
+  lines.push([]);
+  lines.push(['📊 الإحصائيات']);
+  lines.push(['عدد الطلاب', totalStudents]);
+  lines.push(['متوسط النتائج', avgTotal + '%']);
+  lines.push(['إجمالي مرات الإنجاز', totalPlays]);
+  lines.push([]);
+  lines.push([s.footer]);
+
+  // تحويل إلى CSV
+  const csv = lines.map(row =>
+    row.map(cell => {
+      const str = String(cell);
+      if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+        return '"' + str.replace(/"/g, '""') + '"';
+      }
+      return str;
+    }).join(',')
+  ).join('\r\n');
+
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const gradeFileName = currentGrade === 5 ? 'الصف-الخامس' : 'الصف-السادس';
+  a.download = `${s.title.replace(/\s+/g, '-')}-${gradeFileName}-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ----- PDF -----
+function buildPDFHTML() {
+  const s = exportSettings;
+  const dateStr = new Date().toLocaleDateString('ar-EG');
+  const timeStr = new Date().toLocaleTimeString('ar-EG');
+
+  const fontSizeMap = { small: '10px', medium: '12px', large: '14px' };
+  const fontSize = fontSizeMap[s.fontSize] || '12px';
+
+  const totalStudents = lastResultsCache.length;
+  const avgTotal = Math.round(lastResultsCache.reduce((s, r) => s + (r.total || 0), 0) / totalStudents);
+  const totalPlays = lastResultsCache.reduce((s, r) =>
+    s + (r.memory_count || 0) + (r.order_count || 0) + (r.write_count || 0), 0);
+
+  // غلاف
+  let html = `
+    <div class="pdf-cover">
+      <h1>${s.title}</h1>
+      <div class="subtitle">📚 ${getGradeLabel()}</div>
+      ${s.school ? `<div class="subtitle">🏫 ${s.school}</div>` : ''}
+      ${s.teacher ? `<div class="subtitle">👨‍🏫 ${s.teacher}</div>` : ''}
+      <div class="meta">📅 ${dateStr} - 🕒 ${timeStr}</div>
+    </div>
+  `;
+
+  // إحصائيات
+  if (s.showStats === 'yes') {
+    html += `
+      <div class="pdf-stats">
+        <div class="pdf-stat-box">
+          <div class="num">${totalStudents}</div>
+          <div class="lbl">عدد الطلاب</div>
+        </div>
+        <div class="pdf-stat-box">
+          <div class="num">${avgTotal}%</div>
+          <div class="lbl">متوسط النتائج</div>
+        </div>
+        <div class="pdf-stat-box">
+          <div class="num">${totalPlays}</div>
+          <div class="lbl">إجمالي مرات الإنجاز</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // جدول
+  html += `<table style="font-size:${fontSize}">`;
+  html += `<thead><tr style="background:${s.headerColor}">`;
+  html += `<th>#</th><th>الطالب</th><th>الصف</th>`;
+  html += `<th>🎴 الذاكرة</th>`;
+  html += `<th>🔤 الحروف</th>`;
+  html += `<th>✍️ الكتابة</th>`;
+  html += `<th>المجموع</th>`;
+  if (s.showDate === 'yes') html += `<th>آخر إنجاز</th>`;
+  html += `</tr></thead><tbody>`;
+
+  lastResultsCache.forEach((r, i) => {
+    const d = r.date ? new Date(r.date).toLocaleDateString('ar-EG') : '-';
+    html += `<tr>`;
+    html += `<td>${i + 1}</td>`;
+    html += `<td>${r.name || ''}</td>`;
+    html += `<td>${r.grade === 5 ? 'خامس' : 'سادس'}</td>`;
+    html += `<td>${r.memory_score || 0}% <span class="pdf-count">(×${r.memory_count || 0})</span></td>`;
+    html += `<td>${r.order_score || 0}% <span class="pdf-count">(×${r.order_count || 0})</span></td>`;
+    html += `<td>${r.write_score || 0}% <span class="pdf-count">(×${r.write_count || 0})</span></td>`;
+    html += `<td class="pdf-total">${r.total || 0}%</td>`;
+    if (s.showDate === 'yes') html += `<td>${d}</td>`;
+    html += `</tr>`;
+  });
+
+  html += `</tbody></table>`;
+
+  // تذييل
+  html += `<div class="pdf-footer">${s.footer}</div>`;
+
+  return html;
+}
+
+function exportPDF() {
+  if (!lastResultsCache.length) { alert('لا توجد نتائج للتصدير'); return; }
+
+  const s = exportSettings;
+  const area = document.getElementById('pdfExportArea');
+
+  // إعداد المنطقة
+  area.className = s.style; // 'light' أو 'dark'
+  area.innerHTML = buildPDFHTML();
+  area.style.display = 'block';
+
+  // إعدادات html2pdf
+  const opt = {
+    margin:       5,
+    filename:     `${s.title.replace(/\s+/g, '-')}-${currentGrade === 5 ? 'الصف-الخامس' : 'الصف-السادس'}-${new Date().toISOString().slice(0, 10)}.pdf`,
+    image:        { type: 'jpeg', quality: 0.98 },
+    html2canvas:  {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: s.style === 'light' ? '#ffffff' : '#0f172a',
+      logging: false
+    },
+    jsPDF:        {
+      unit: 'mm',
+      format: 'a4',
+      orientation: s.orientation
+    },
+    pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+  };
+
+  // إضافة صفحة تذييل لكل صفحة
+  html2pdf().set(opt).from(area).save().then(() => {
+    area.style.display = 'none';
+    area.innerHTML = '';
+  }).catch(err => {
+    console.error(err);
+    alert('حدث خطأ أثناء التصدير: ' + err.message);
+    area.style.display = 'none';
+    area.innerHTML = '';
+  });
+}
+
+// ===== النطق =====
+function speakWord(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-GB'; u.rate = 0.9;
+  const v = speechSynthesis.getVoices().find(v => v.lang === 'en-GB');
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+// ===== النطاق العام =====
+window.switchGrade = switchGrade;
+window.addWord = addWord;
+window.deleteWord = deleteWord;
+window.saveSettings = saveSettings;
+window.deleteResult = deleteResult;
+window.speakWord = speakWord;
+window.exportCSV = exportCSV;
+window.exportPDF = exportPDF;
+window.saveExportSettings = saveExportSettings;
+
+// ===== التشغيل =====
+renderAdminWords();
+loadSettingsUI();
+renderResults();
+loadExportSettingsUI();
+</script>
+</body>
+</html>
