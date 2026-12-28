@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صفحة الطالب</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  background: linear-gradient(135deg, #1e293b, #334155); color: #e2e8f0; min-height: 100vh; }
+.screen { display: none; padding: 20px; max-width: 1000px; margin: 0 auto; }
+.screen.active { display: block; }
+.login-box { background: #1e293b; border: 1px solid #475569; border-radius: 16px;
+  padding: 40px; max-width: 420px; margin: 60px auto; text-align: center; }
+.login-box h1 { margin-bottom: 10px; }
+.login-box p { color: #94a3b8; margin-bottom: 20px; }
+.login-box input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #475569;
+  background: #0f172a; color: #fff; font-size: 16px; margin-bottom: 16px; }
+.grade-picker { display: flex; gap: 12px; margin-bottom: 20px; }
+.grade-btn { flex: 1; padding: 20px 10px; border-radius: 12px; border: 2px solid #475569;
+  background: #0f172a; color: #cbd5e1; cursor: pointer; font-size: 17px; font-weight: 700;
+  transition: .2s; }
+.grade-btn:hover { border-color: #3b82f6; }
+.grade-btn.selected { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+.grade-btn .num { display: block; font-size: 28px; margin-bottom: 4px; }
+.btn { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer;
+  font-size: 15px; font-weight: 600; transition: .2s; }
+.btn.primary { background: #3b82f6; color: #fff; }
+.btn.primary:hover { background: #2563eb; }
+.btn.primary:disabled { background: #475569; cursor: not-allowed; }
+.btn.ghost { background: transparent; border: 1px solid #64748b; color: #cbd5e1; }
+.btn.warning { background: #f59e0b; color: #fff; }
+.btn.warning:hover { background: #d97706; }
+.btn.small { padding: 6px 12px; font-size: 13px; }
+.topbar { display: flex; justify-content: space-between; align-items: center;
+  background: #0f172a; padding: 12px 20px; border-radius: 12px; margin-bottom: 16px; }
+.grade-badge { background: #3b82f6; color: #fff; padding: 3px 10px; border-radius: 20px;
+  font-size: 13px; margin-right: 8px; }
+.progress-pills { display: flex; gap: 8px; }
+.pill { padding: 4px 12px; border-radius: 20px; font-size: 13px; background: #334155; color: #94a3b8; }
+.pill.done { background: #16a34a; color: #fff; }
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.tab { padding: 10px 18px; border-radius: 10px 10px 0 0; background: #1e293b;
+  border: 1px solid #475569; color: #cbd5e1; cursor: pointer; font-size: 15px; font-weight: 600; }
+.tab.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.game-head { display: flex; justify-content: space-between; align-items: center;
+  background: #0f172a; padding: 12px 20px; border-radius: 10px; margin-bottom: 16px;
+  flex-wrap: wrap; gap: 8px; }
+.game-head-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.memory-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 10px; max-width: 900px; margin: 0 auto; padding: 0 8px;
+}
+.mem-card {
+  height: 90px; border-radius: 12px; cursor: pointer; display: flex;
+  align-items: center; justify-content: center; font-size: 18px; font-weight: 700;
+  text-align: center; padding: 6px; transition: transform .2s, background .2s;
+  background: #3b82f6; color: #fff; user-select: none; overflow: hidden;
+  word-break: break-word; line-height: 1.15;
+}
+.mem-card:hover { transform: scale(1.03); }
+.mem-card.flipped { background: #f8fafc; color: #0f172a; }
+.mem-card.en { background: #0ea5e9; }
+.mem-card.ar { background: #f59e0b; }
+.mem-card.matched { background: #16a34a; color: #fff; opacity: .6; cursor: default; }
+.order-area { text-align: center; padding: 20px; }
+.translation-hint { font-size: 22px; color: #fbbf24; margin-bottom: 16px; font-weight: 600; }
+.answer-slots { display: flex; gap: 8px; justify-content: center; min-height: 60px;
+  margin: 20px 0; flex-wrap: wrap; direction: ltr; unicode-bidi: isolate; }
+.slot { width: 48px; height: 60px; border-bottom: 3px solid #3b82f6; display: flex;
+  align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: #fff;
+  font-family: 'Segoe UI', Arial, sans-serif; }
+.letter-bank { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 20px;
+  direction: ltr; unicode-bidi: isolate; }
+.letter-btn { width: 52px; height: 52px; border-radius: 10px; border: none;
+  background: #475569; color: #fff; font-size: 22px; font-weight: 700; cursor: pointer;
+  font-family: 'Segoe UI', Arial, sans-serif; }
+.letter-btn:hover { background: #3b82f6; }
+.letter-btn.used { opacity: .3; cursor: default; }
+.letter-btn.wrong { background: #ef4444; animation: shake .3s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+.order-result { text-align: center; font-size: 20px; font-weight: 700; margin-top: 16px;
+  padding: 12px; border-radius: 10px; min-height: 20px; }
+.order-result.correct { background: #16a34a; color: #fff; }
+.order-result.wrong { background: #ef4444; color: #fff; animation: shake .4s; }
+.word-list {
+  display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
+  padding: 12px; background: #0f172a; border-radius: 10px;
+  justify-content: center; align-items: stretch;
+}
+.word-chip {
+  padding: 10px 16px; border-radius: 10px; background: #1e293b;
+  border: 1px solid #475569; cursor: pointer;
+  display: flex; flex-direction: column; justify-content: center;
+  min-width: 80px; max-width: 220px; transition: .2s; text-align: center;
+}
+.word-chip:hover { border-color: #3b82f6; }
+.word-chip.active { background: #3b82f6; color: #fff; }
+.word-chip.done { background: #16a34a; color: #fff; border-color: #16a34a; }
+.word-chip .en {
+  font-weight: 700; direction: ltr; unicode-bidi: isolate;
+  font-size: 15px; line-height: 1.2; word-break: break-word; overflow-wrap: anywhere;
+}
+.word-chip[data-len="long"] .en { font-size: 13px; }
+.word-chip[data-len="xlong"] .en { font-size: 11px; }
+.word-chip .ar { font-size: 12px; opacity: .85; margin-top: 2px; }
+.writing-board { background: #f8fafc; border-radius: 12px; padding: 16px; text-align: center; }
+#writeCanvas { border-radius: 8px; background: #fff; width: 100%; height: auto; max-width: 100%; }
+.board-hint { color: #64748b; font-size: 13px; margin-top: 8px; }
+.done-msg { text-align: center; padding: 20px; font-size: 20px; background: #16a34a;
+  color: #fff; border-radius: 12px; margin-top: 20px; font-weight: 700; }
+.hidden { display: none; }
+.loading { text-align: center; padding: 40px; color: #94a3b8; font-size: 16px; }
+.counter-badge { background: #334155; color: #cbd5e1; padding: 4px 12px; border-radius: 20px;
+  font-size: 13px; font-weight: 600; }
+.counter-badge.done { background: #16a34a; color: #fff; }
+@media (max-width: 600px) {
+  .memory-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 0 4px; }
+  .mem-card { height: 68px; font-size: 14px; border-radius: 8px; }
+  .word-chip { min-width: 70px; max-width: 180px; padding: 8px 12px; }
+  .word-chip .en { font-size: 13px; }
+  .word-chip[data-len="long"] .en { font-size: 11px; }
+  .word-chip[data-len="xlong"] .en { font-size: 10px; }
+}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="screen active">
+  <div class="login-box">
+    <h1>🎓 منصة تعلم الإنجليزية</h1>
+    <p>أدخل اسمك واختر صفك</p>
+    <input type="text" id="studentName" placeholder="اسم الطالب..." maxlength="30">
+    <div class="grade-picker">
+      <button class="grade-btn" data-grade="5" onclick="selectGrade(5, this)">
+        <span class="num">5</span>الصف الخامس
+      </button>
+      <button class="grade-btn" data-grade="6" onclick="selectGrade(6, this)">
+        <span class="num">6</span>الصف السادس
+      </button>
+    </div>
+    <button class="btn primary" id="enterBtn" onclick="startAsStudent()" disabled>دخول</button>
+  </div>
+</div>
+
+<div id="studentScreen" class="screen">
+  <header class="topbar">
+    <div>👤 <span id="displayName"></span> <span class="grade-badge" id="displayGrade"></span></div>
+    <div class="progress-pills">
+      <span id="pill-memory" class="pill">الذاكرة</span>
+      <span id="pill-order" class="pill">الحروف</span>
+      <span id="pill-write" class="pill">الكتابة</span>
+    </div>
+    <button class="btn small ghost" onclick="logout()">خروج</button>
+  </header>
+
+  <div id="loadingArea" class="loading">جاري تحميل الكلمات...</div>
+
+  <div id="gamesArea" class="hidden">
+    <nav class="tabs">
+      <button class="tab active" data-tab="memory">🎴 لعبة الذاكرة</button>
+      <button class="tab" data-tab="order">🔤 ترتيب الحروف</button>
+      <button class="tab" data-tab="write">✍️ كتابة الكلمات</button>
+    </nav>
+
+    <section id="tab-memory" class="tab-content active">
+      <div class="game-head">
+        <h2>لعبة الذاكرة</h2>
+        <div class="game-head-right">
+          <span class="counter-badge" id="memCounter">0/3</span>
+          <div>المحاولات: <b id="memMoves">0</b> | الأزواج: <b id="memFound">0</b>/<b id="memTotal">0</b></div>
+          <button class="btn small warning" onclick="restartMemory()">🔄 إعادة اللعب</button>
+        </div>
+      </div>
+      <div id="memoryGrid" class="memory-grid"></div>
+      <div id="memDone" class="done-msg hidden">✅ أكملت لعبة الذاكرة!</div>
+    </section>
+
+    <section id="tab-order" class="tab-content">
+      <div class="game-head">
+        <h2>ترتيب الحروف</h2>
+        <div class="game-head-right">
+          <span class="counter-badge" id="ordCounter">0/3</span>
+          <div>الكلمة <b id="ordIndex">1</b>/<b id="ordTotal">0</b> | ⏱ <b id="ordTimer">30</b>ث</div>
+          <button class="btn small warning" onclick="restartOrder()">🔄 إعادة اللعب</button>
+        </div>
+      </div>
+      <div class="order-area">
+        <div id="ordTranslation" class="translation-hint"></div>
+        <button class="btn primary" onclick="speakCurrentOrderWord()">🔊 استمع للكلمة</button>
+        <div id="ordAnswer" class="answer-slots"></div>
+        <div id="ordLetters" class="letter-bank"></div>
+        <div id="ordResult" class="order-result"></div>
+      </div>
+      <div id="ordDone" class="done-msg hidden">✅ أكملت لعبة ترتيب الحروف!</div>
+    </section>
+
+    <section id="tab-write" class="tab-content">
+      <div class="game-head">
+        <h2>كتابة الكلمات</h2>
+        <div class="game-head-right">
+          <span class="counter-badge" id="wrCounter">0/3</span>
+          <div>الكلمة <b id="wrIndex">—</b>/<b id="wrTotal">0</b></div>
+          <button class="btn small warning" onclick="restartWrite()">🔄 إعادة اللعب</button>
+        </div>
+      </div>
+      <div class="word-list" id="wordList"></div>
+      <div class="writing-board">
+        <canvas id="writeCanvas" width="900" height="260"></canvas>
+        <div class="board-hint">اضغط على الكلمة في الأعلى لبدء كتابتها</div>
+      </div>
+      <div id="wrDone" class="done-msg hidden">✅ أكملت نشاط الكتابة!</div>
+    </section>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, getDocs, addDoc, updateDoc, query, where }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDzCyEUs5VDjqz7JjeMft3Sxlc0y3aFTxU",
+  authDomain: "anouncements-6d174.firebaseapp.com",
+  projectId: "anouncements-6d174",
+  storageBucket: "anouncements-6d174.firebasestorage.app",
+  messagingSenderId: "262735133018",
+  appId: "1:262735133018:web:a3b09adb5f19fb71f85b63"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// ===== النطق =====
+function speak(text, lang = 'en-GB') {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang; u.rate = 0.9;
+  const v = speechSynthesis.getVoices().find(v => v.lang === 'en-GB');
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+// ===== الحالة =====
+let currentStudent = '';
+let currentGrade = null;
+let session = null;
+let WORDS = [];
+let SETTINGS = {
+  memCount: 6, ordCount: 6, wrCount: 6, timer: 30,
+  fontFamily: '"Segoe Print", "Comic Sans MS", cursive',
+  fontSize: 60, fontWeight: 'bold', fontColor: '#1e293b',
+  writeSpeed: 450, lineColor: '#e2e8f0',
+  memTarget: 3, ordTarget: 3, wrTarget: 3
+};
+
+function selectGrade(grade, btn) {
+  currentGrade = grade;
+  document.querySelectorAll('.grade-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('enterBtn').disabled = false;
+}
+
+async function loadDataForGrade(grade) {
+  const wordsQuery = query(collection(db, "words"), where("grade", "==", grade));
+  const wordsSnap = await getDocs(wordsQuery);
+  WORDS = wordsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+  const settingsSnap = await getDocs(collection(db, "settings"));
+  SETTINGS = {
+    memCount: 6, ordCount: 6, wrCount: 6, timer: 30,
+    fontFamily: '"Segoe Print", "Comic Sans MS", cursive',
+    fontSize: 60, fontWeight: 'bold', fontColor: '#1e293b',
+    writeSpeed: 450, lineColor: '#e2e8f0',
+    memTarget: 3, ordTarget: 3, wrTarget: 3
+  };
+  settingsSnap.forEach(d => {
+    const data = d.data();
+    if (data.grade === grade) SETTINGS = { ...SETTINGS, ...data };
+  });
+}
+
+async function startAsStudent() {
+  const name = document.getElementById('studentName').value.trim();
+  if (!name) { alert('يرجى إدخال الاسم'); return; }
+  if (!currentGrade) { alert('يرجى اختيار الصف'); return; }
+
+  currentStudent = name;
+  document.getElementById('displayName').textContent = name;
+  document.getElementById('displayGrade').textContent =
+    currentGrade === 5 ? 'الصف الخامس' : 'الصف السادس';
+
+  session = {
+    name, grade: currentGrade, date: new Date().toISOString(),
+    memory: { count: 0, scores: [] },
+    order: { count: 0, scores: [] },
+    write: { count: 0, scores: [] },
+    saved: false
+  };
+
+  showScreen('studentScreen');
+  document.getElementById('loadingArea').style.display = 'block';
+  document.getElementById('gamesArea').classList.add('hidden');
+
+  await loadDataForGrade(currentGrade);
+
+  if (!WORDS.length) {
+    alert('لا توجد كلمات لهذا الصف بعد. تواصل مع المدير.');
+    logout();
+    return;
+  }
+
+  document.getElementById('loadingArea').style.display = 'none';
+  document.getElementById('gamesArea').classList.remove('hidden');
+
+  document.getElementById('pill-memory').classList.remove('done');
+  document.getElementById('pill-order').classList.remove('done');
+  document.getElementById('pill-write').classList.remove('done');
+
+  updateAllCounters();
+  initMemoryGame();
+  initOrderGame();
+  initWriteGame();
+
+  document.querySelectorAll('#studentScreen .tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-memory').classList.add('active');
+  document.querySelectorAll('.tabs .tab[data-tab]').forEach(t => t.classList.remove('active'));
+  document.querySelector('.tabs .tab[data-tab="memory"]').classList.add('active');
+}
+
+function logout() {
+  currentStudent = ''; currentGrade = null; session = null;
+  document.getElementById('studentName').value = '';
+  document.querySelectorAll('.grade-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('enterBtn').disabled = true;
+  showScreen('loginScreen');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('tab') && e.target.dataset.tab) {
+    document.querySelectorAll('.tabs .tab[data-tab]').forEach(t => t.classList.remove('active'));
+    e.target.classList.add('active');
+    document.querySelectorAll('#studentScreen .tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('tab-' + e.target.dataset.tab).classList.add('active');
+  }
+});
+
+// ===== عدّادات =====
+function updateAllCounters() {
+  updateCounter('mem', 'memTarget');
+  updateCounter('ord', 'ordTarget');
+  updateCounter('wr', 'wrTarget');
+}
+
+function updateCounter(key, targetKey) {
+  const el = document.getElementById(key + 'Counter');
+  if (!el) return;
+  const count = session[key].count;
+  const target = SETTINGS[targetKey];
+  el.textContent = `${count}/${target}`;
+  el.classList.toggle('done', count >= target);
+  const pill = document.getElementById('pill-' + (key === 'wr' ? 'write' : key));
+  if (pill) pill.classList.toggle('done', count >= target);
+}
+
+// ===== الذاكرة =====
+let memState = { cards: [], flipped: [], matched: 0, moves: 0, lock: false, totalPairs: 0, active: false };
+
+function initMemoryGame() {
+  const allShuffled = shuffle([...WORDS]);
+  const words = allShuffled.slice(0, Math.min(SETTINGS.memCount, 12));
+  memState = { cards: [], flipped: [], matched: 0, moves: 0, lock: false, totalPairs: words.length, active: true };
+  const pairCards = [];
+  words.forEach((w, i) => {
+    pairCards.push({ pairId: i, type: 'en', text: w.en, word: w.en });
+    pairCards.push({ pairId: i, type: 'ar', text: w.ar, word: w.en });
+  });
+  shuffle(pairCards);
+  memState.cards = pairCards;
+  document.getElementById('memTotal').textContent = words.length;
+  document.getElementById('memMoves').textContent = 0;
+  document.getElementById('memFound').textContent = 0;
+  document.getElementById('memDone').classList.add('hidden');
+  renderMemoryGrid();
+}
+
+function restartMemory() {
+  if (!confirm('إعادة لعب الذاكرة؟ ستأتي كلمات جديدة عشوائية.')) return;
+  initMemoryGame();
+}
+
+function renderMemoryGrid() {
+  const grid = document.getElementById('memoryGrid');
+  grid.innerHTML = '';
+  memState.cards.forEach((card, idx) => {
+    const el = document.createElement('div');
+    el.className = 'mem-card';
+    el.textContent = idx + 1;
+    el.onclick = () => flipCard(idx, el);
+    grid.appendChild(el);
+  });
+}
+
+function flipCard(idx, el) {
+  if (memState.lock || el.classList.contains('flipped') || el.classList.contains('matched')) return;
+  const card = memState.cards[idx];
+  el.classList.add('flipped');
+  if (card.type === 'en') { el.classList.add('en'); el.textContent = card.text; }
+  else { el.classList.add('ar'); el.textContent = card.text; }
+  speak(card.word);
+
+  memState.flipped.push({ idx, el, card });
+
+  if (memState.flipped.length === 2) {
+    memState.moves++;
+    document.getElementById('memMoves').textContent = memState.moves;
+    memState.lock = true;
+    const [a, b] = memState.flipped;
+    if (a.card.pairId === b.card.pairId && a.card.type !== b.card.type) {
+      setTimeout(() => {
+        a.el.classList.add('matched'); b.el.classList.add('matched');
+        memState.matched++;
+        document.getElementById('memFound').textContent = memState.matched;
+        memState.flipped = []; memState.lock = false;
+        if (memState.matched === memState.totalPairs) finishMemory();
+      }, 600);
+    } else {
+      setTimeout(() => {
+        a.el.classList.remove('flipped', 'en', 'ar'); b.el.classList.remove('flipped', 'en', 'ar');
+        a.el.textContent = a.idx + 1; b.el.textContent = b.idx + 1;
+        memState.flipped = []; memState.lock = false;
+      }, 1000);
+    }
+  }
+}
+
+function finishMemory() {
+  if (!memState.active) return;
+  memState.active = false;
+  document.getElementById('memDone').classList.remove('hidden');
+  const score = Math.max(0, Math.round((memState.totalPairs / memState.moves) * 100));
+  session.memory.count++;
+  session.memory.scores.push(score);
+  updateCounter('mem', 'memTarget');
+  checkAllDone();
+}
+
+// ===== ترتيب الحروف =====
+let ordState = {
+  words: [], index: 0, current: null,
+  answer: [], letters: [], timer: null, timeLeft: 0, score: 0, locked: false, active: false
+};
+
+function initOrderGame() {
+  ordState.words = shuffle([...WORDS]).slice(0, SETTINGS.ordCount);
+  ordState.index = 0; ordState.score = 0; ordState.active = true; ordState.locked = false;
+  document.getElementById('ordTotal').textContent = ordState.words.length;
+  document.getElementById('ordDone').classList.add('hidden');
+  loadOrderWord();
+}
+
+function restartOrder() {
+  if (!confirm('إعادة لعب ترتيب الحروف؟ ستأتي كلمات جديدة عشوائية.')) return;
+  clearInterval(ordState.timer);
+  initOrderGame();
+}
+
+function loadOrderWord() {
+  clearInterval(ordState.timer);
+  if (!ordState.active) return;
+  if (ordState.index >= ordState.words.length) { finishOrder(); return; }
+  const w = ordState.words[ordState.index];
+  ordState.current = w; ordState.answer = []; ordState.locked = false;
+  document.getElementById('ordIndex').textContent = ordState.index + 1;
+  document.getElementById('ordTranslation').textContent = 'الترجمة: ' + w.ar;
+  document.getElementById('ordResult').textContent = '';
+  document.getElementById('ordResult').className = 'order-result';
+  const letters = w.en.split(''); shuffle(letters); ordState.letters = letters;
+  renderOrderSlots(); renderLetterBank();
+  startOrderTimer();
+}
+
+function startOrderTimer() {
+  ordState.timeLeft = SETTINGS.timer;
+  document.getElementById('ordTimer').textContent = ordState.timeLeft;
+  clearInterval(ordState.timer);
+  ordState.timer = setInterval(() => {
+    if (ordState.locked || !ordState.active) return;
+    ordState.timeLeft--;
+    document.getElementById('ordTimer').textContent = ordState.timeLeft;
+    if (ordState.timeLeft <= 0) {
+      clearInterval(ordState.timer);
+      showOrderResult(false, true);
+    }
+  }, 1000);
+}
+
+function renderOrderSlots() {
+  const box = document.getElementById('ordAnswer'); box.innerHTML = '';
+  for (let i = 0; i < ordState.current.en.length; i++) {
+    const s = document.createElement('div'); s.className = 'slot';
+    s.textContent = ordState.answer[i] || ''; box.appendChild(s);
+  }
+}
+
+function renderLetterBank() {
+  const bank = document.getElementById('ordLetters'); bank.innerHTML = '';
+  ordState.letters.forEach((ch, i) => {
+    const b = document.createElement('button'); b.className = 'letter-btn';
+    b.textContent = ch;
+    b.onclick = () => pickLetter(i, b);
+    bank.appendChild(b);
+  });
+}
+
+function pickLetter(i, btn) {
+  if (ordState.locked || !ordState.active || btn.classList.contains('used')) return;
+  ordState.answer.push(ordState.letters[i]);
+  btn.classList.add('used');
+  renderOrderSlots();
+  if (ordState.answer.length === ordState.current.en.length) {
+    clearInterval(ordState.timer);
+    ordState.locked = true;
+    const studentWord = ordState.answer.join('');
+    const correct = studentWord.toLowerCase() === ordState.current.en.toLowerCase();
+    showOrderResult(correct, false);
+  }
+}
+
+function showOrderResult(isCorrect, timedOut) {
+  const resEl = document.getElementById('ordResult');
+  if (isCorrect) {
+    resEl.textContent = '✅ إجابة صحيحة!';
+    resEl.className = 'order-result correct';
+    speak(ordState.current.en);
+    ordState.score++;
+    setTimeout(() => { ordState.index++; loadOrderWord(); }, 1200);
+  } else {
+    resEl.textContent = timedOut ? '⏱ انتهى الوقت!' : '❌ إجابة خاطئة — أعد المحاولة';
+    resEl.className = 'order-result wrong';
+    speak(ordState.current.en);
+    setTimeout(() => {
+      ordState.answer = []; ordState.locked = false;
+      renderOrderSlots();
+      document.querySelectorAll('.letter-btn').forEach(b => b.classList.remove('used'));
+      resEl.textContent = ''; resEl.className = 'order-result';
+      startOrderTimer();
+    }, 2000);
+  }
+}
+
+function speakCurrentOrderWord() { if (ordState.current) speak(ordState.current.en); }
+
+function finishOrder() {
+  if (!ordState.active) return;
+  ordState.active = false;
+  clearInterval(ordState.timer);
+  document.getElementById('ordDone').classList.remove('hidden');
+  const score = Math.round((ordState.score / ordState.words.length) * 100);
+  session.order.count++;
+  session.order.scores.push(score);
+  updateCounter('ord', 'ordTarget');
+  checkAllDone();
+}
+
+// ===== الكتابة =====
+let wrState = { words: [], index: 0, current: null, animating: false, timer: null, active: false };
+
+function initWriteGame() {
+  wrState.words = shuffle([...WORDS]).slice(0, SETTINGS.wrCount);
+  wrState.index = 0; wrState.active = true;
+  document.getElementById('wrTotal').textContent = wrState.words.length;
+  document.getElementById('wrDone').classList.add('hidden');
+  renderWordList();
+  clearCanvas();
+  document.getElementById('wrIndex').textContent = '—';
+}
+
+function restartWrite() {
+  if (!confirm('إعادة نشاط الكتابة؟ ستأتي كلمات جديدة عشوائية.')) return;
+  if (wrState.timer) clearTimeout(wrState.timer);
+  wrState.current = null; wrState.animating = false;
+  initWriteGame();
+}
+
+function renderWordList() {
+  const list = document.getElementById('wordList'); list.innerHTML = '';
+  wrState.words.forEach((w, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'word-chip';
+    const len = w.en.length;
+    let lenClass = '';
+    if (len >= 8) lenClass = 'xlong';
+    else if (len >= 6) lenClass = 'long';
+    chip.dataset.len = lenClass;
+    chip.innerHTML = `<div class="en">${w.en}</div><div class="ar">${w.ar}</div>`;
+    chip.onclick = () => selectWriteWord(i, chip);
+    list.appendChild(chip);
+  });
+}
+
+function selectWriteWord(i, chip) {
+  if (!wrState.active || chip.classList.contains('done')) return;
+  document.querySelectorAll('.word-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  wrState.index = i; wrState.current = wrState.words[i];
+  document.getElementById('wrIndex').textContent = i + 1;
+  speak(wrState.current.en);
+  clearCanvas(); animateWriting();
+}
+
+const canvas = () => document.getElementById('writeCanvas');
+const ctx = () => canvas().getContext('2d');
+
+function clearCanvas() {
+  const c = canvas(), g = ctx();
+  g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.strokeStyle = SETTINGS.lineColor || '#e2e8f0'; g.lineWidth = 1;
+  for (let y = 70; y < c.height; y += 70) {
+    g.beginPath(); g.moveTo(0, y); g.lineTo(c.width, y); g.stroke();
+  }
+}
+
+function animateWriting() {
+  if (wrState.animating || !wrState.active) return;
+  wrState.animating = true;
+  const word = wrState.current.en;
+  const g = ctx();
+  const c = canvas();
+  const wordLen = word.length;
+
+  const baseFontSize = SETTINGS.fontSize || 60;
+  const availableWidth = c.width - 80;
+  let fontSize = baseFontSize;
+  const estimatedCharWidth = fontSize * 0.7;
+  const totalNeeded = wordLen * estimatedCharWidth;
+  if (totalNeeded > availableWidth) {
+    fontSize = Math.floor(availableWidth / (wordLen * 0.7));
+    fontSize = Math.max(fontSize, 24);
+  }
+
+  const charWidth = Math.max(fontSize * 0.72, 26);
+  const totalTextWidth = charWidth * wordLen;
+  const startX = (c.width - totalTextWidth) / 2 + charWidth / 2;
+  const baselineY = Math.floor(c.height * 0.55);
+  let pos = 0;
+
+  function drawNext() {
+    if (!wrState.current || !wrState.active) { wrState.animating = false; return; }
+    if (pos >= word.length) {
+      wrState.animating = false;
+      const chip = document.querySelectorAll('.word-chip')[wrState.index];
+      if (chip) chip.classList.add('done');
+      speak(word);
+      wrState.current = null;
+      checkWriteComplete();
+      return;
+    }
+    drawHandChar(g, word[pos], startX + pos * charWidth, baselineY, fontSize);
+    pos++;
+    wrState.timer = setTimeout(drawNext, SETTINGS.writeSpeed || 450);
+  }
+  drawNext();
+}
+
+function drawHandChar(g, ch, x, baselineY, fontSize) {
+  g.save();
+  g.font = `${SETTINGS.fontWeight || 'bold'} ${fontSize}px ${SETTINGS.fontFamily || 'cursive'}`;
+  g.fillStyle = SETTINGS.fontColor || '#1e293b';
+  g.textAlign = 'center';
+  g.textBaseline = 'alphabetic';
+  g.fillText(ch, x, baselineY);
+  g.beginPath();
+  g.arc(x, baselineY - fontSize * 0.35, Math.max(10, fontSize * 0.22), 0, Math.PI * 2);
+  g.fillStyle = 'rgba(59,130,246,0.25)';
+  g.fill();
+  g.restore();
+  playWriteSound();
+}
+
+let audioCtx = null;
+function playWriteSound() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    o.type = 'triangle'; o.frequency.value = 600 + Math.random() * 200;
+    gain.gain.value = 0.04;
+    o.connect(gain); gain.connect(audioCtx.destination);
+    o.start();
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+    o.stop(audioCtx.currentTime + 0.09);
+  } catch (e) {}
+}
+
+function checkWriteComplete() {
+  if (!wrState.active) return;
+  const done = document.querySelectorAll('.word-chip.done').length;
+  if (done === wrState.words.length) {
+    wrState.active = false;
+    document.getElementById('wrDone').classList.remove('hidden');
+    session.write.count++;
+    session.write.scores.push(100);
+    updateCounter('wr', 'wrTarget');
+    checkAllDone();
+  }
+}
+
+// ===== حفظ/تحديث النتيجة =====
+async function checkAllDone() {
+  if (session.saved) return;
+  if (session.memory.count >= SETTINGS.memTarget &&
+      session.order.count >= SETTINGS.ordTarget &&
+      session.write.count >= SETTINGS.wrTarget) {
+    session.saved = true;
+
+    const avg = arr => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : 0;
+    const memAvg = avg(session.memory.scores);
+    const ordAvg = avg(session.order.scores);
+    const wrAvg = avg(session.write.scores);
+
+    // 🔍 البحث عن سجل موجود لنفس الطالب (نفس الاسم + نفس الصف)
+    const q = query(
+      collection(db, "results"),
+      where("name", "==", session.name),
+      where("grade", "==", session.grade)
+    );
+    const snap = await getDocs(q);
+
+    if (!snap.empty) {
+      // ✅ سجل موجود → تحديثه
+      const existingDoc = snap.docs[0];
+      const existing = existingDoc.data();
+
+      const newMemCount = (existing.memory_count || 0) + session.memory.count;
+      const newOrdCount = (existing.order_count || 0) + session.order.count;
+      const newWrCount = (existing.write_count || 0) + session.write.count;
+
+      const weightedAvg = (oldScore, oldCount, newScore, newCount) => {
+        const total = oldCount + newCount;
+        if (total === 0) return 0;
+        return Math.round((oldScore * oldCount + newScore * newCount) / total);
+      };
+
+      const newMemScore = weightedAvg(existing.memory_score || 0, existing.memory_count || 0, memAvg, session.memory.count);
+      const newOrdScore = weightedAvg(existing.order_score || 0, existing.order_count || 0, ordAvg, session.order.count);
+      const newWrScore = weightedAvg(existing.write_score || 0, existing.write_count || 0, wrAvg, session.write.count);
+      const newTotal = Math.round((newMemScore + newOrdScore + newWrScore) / 3);
+
+      await updateDoc(existingDoc.ref, {
+        memory_count: newMemCount,
+        memory_score: newMemScore,
+        order_count: newOrdCount,
+        order_score: newOrdScore,
+        write_count: newWrCount,
+        write_score: newWrScore,
+        total: newTotal,
+        date: new Date().toISOString()
+      });
+
+      setTimeout(() => {
+        alert(`🎉 أحسنت يا ${session.name}!\nأكملت جولة جديدة.\n\nإجمالي مرات الإنجاز:\n  🎴 الذاكرة: ${newMemCount}\n  🔤 الحروف: ${newOrdCount}\n  ✍️ الكتابة: ${newWrCount}\n\nالنتيجة: ${newTotal}%`);
+      }, 300);
+
+    } else {
+      // 🆕 إنشاء سجل جديد
+      const total = Math.round((memAvg + ordAvg + wrAvg) / 3);
+      const record = {
+        name: session.name,
+        grade: session.grade,
+        date: session.date,
+        memory_count: session.memory.count,
+        memory_score: memAvg,
+        order_count: session.order.count,
+        order_score: ordAvg,
+        write_count: session.write.count,
+        write_score: wrAvg,
+        total
+      };
+      await addDoc(collection(db, "results"), record);
+
+      setTimeout(() => {
+        alert(`🎉 أحسنت يا ${session.name}!\nأكملت جميع الأنشطة المطلوبة.\nنتيجتك النهائية: ${total}%`);
+      }, 300);
+    }
+  }
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+window.selectGrade = selectGrade;
+window.startAsStudent = startAsStudent;
+window.logout = logout;
+window.speakCurrentOrderWord = speakCurrentOrderWord;
+window.restartMemory = restartMemory;
+window.restartOrder = restartOrder;
+window.restartWrite = restartWrite;
+</script>
+</body>
+</html>
