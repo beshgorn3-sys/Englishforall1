@@ -119,9 +119,6 @@ body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
   padding: 20px; border-radius: 12px; text-align: center; margin: 20px auto; max-width: 600px; }
 .error-box h3 { color: #fff; margin-bottom: 10px; }
 .error-box p { margin: 6px 0; line-height: 1.6; }
-.diag-box { background: #0f172a; border: 1px solid #475569; color: #94a3b8;
-  padding: 12px; border-radius: 8px; font-size: 12px; margin: 10px auto; max-width: 600px;
-  text-align: left; direction: ltr; font-family: monospace; }
 @media (max-width: 600px) {
   .memory-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 0 4px; }
   .mem-card { height: 68px; font-size: 14px; border-radius: 8px; }
@@ -241,7 +238,6 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// ===== النطق =====
 function speak(text, lang = 'en-GB') {
   if (!window.speechSynthesis) return;
   speechSynthesis.cancel();
@@ -252,9 +248,6 @@ function speak(text, lang = 'en-GB') {
   speechSynthesis.speak(u);
 }
 
-// ============================================================
-// الحالة العامة
-// ============================================================
 let currentStudent = '';
 let currentGrade = null;
 let session = null;
@@ -274,12 +267,8 @@ function selectGrade(grade, btn) {
   document.getElementById('enterBtn').disabled = false;
 }
 
-// ============================================================
-// تحميل الكلمات والإعدادات
-// ============================================================
 async function loadDataForGrade(grade) {
-  console.log('🔍 تحميل البيانات للصف:', grade, 'نوع:', typeof grade);
-
+  console.log('🔍 تحميل البيانات للصف:', grade);
   let words = [];
   try {
     const q1 = query(collection(db, "words"), where("grade", "==", grade));
@@ -331,13 +320,6 @@ async function loadDataForGrade(grade) {
   }
 }
 
-// ============================================================
-// 🚀 بدء الطالب — الترتيب الصحيح:
-// 1. تحميل الكلمات
-// 2. تعيين session
-// 3. تحديث العدّادات
-// 4. تهيئة الألعاب
-// ============================================================
 async function startAsStudent() {
   const name = document.getElementById('studentName').value.trim();
   if (!name) { alert('يرجى إدخال الاسم'); return; }
@@ -353,7 +335,6 @@ async function startAsStudent() {
   document.getElementById('errorArea').innerHTML = '';
   document.getElementById('gamesArea').classList.add('hidden');
 
-  // 1️⃣ تحميل الكلمات أولاً
   try {
     await loadDataForGrade(currentGrade);
   } catch (err) {
@@ -365,15 +346,10 @@ async function startAsStudent() {
   document.getElementById('loadingArea').style.display = 'none';
 
   if (!WORDS.length) {
-    showError(
-      'لا توجد كلمات لهذا الصف',
-      `المدير لم يُضف كلمات للصف ${currentGrade === 5 ? 'الخامس' : 'السادس'} بعد.\n` +
-      `تأكد من:\n1. إضافة كلمات من لوحة المدير\n2. اختيار الصف الصحيح\n3. أن حقل grade في كل كلمة = ${currentGrade}`
-    );
+    showError('لا توجد كلمات لهذا الصف', 'المدير لم يُضف كلمات للصف المختار بعد.');
     return;
   }
 
-  // 2️⃣ تعيين session بعد نجاح التحميل
   session = {
     name, grade: currentGrade, date: new Date().toISOString(),
     memory: { count: 0, scores: [] },
@@ -382,21 +358,18 @@ async function startAsStudent() {
     saved: false
   };
 
-  // 3️⃣ إظهار الألعاب
   document.getElementById('gamesArea').classList.remove('hidden');
+  document.getElementById('wordsInfo').textContent = WORDS.length;
 
-  // 4️⃣ تحديث العدّادات (الآن session موجود)
   document.getElementById('pill-memory').classList.remove('done');
   document.getElementById('pill-order').classList.remove('done');
   document.getElementById('pill-write').classList.remove('done');
   updateAllCounters();
 
-  // 5️⃣ تهيئة الألعاب
   initMemoryGame();
   initOrderGame();
   initWriteGame();
 
-  // 6️⃣ تفعيل تبويب الذاكرة
   document.querySelectorAll('#studentScreen .tab-content').forEach(c => c.classList.remove('active'));
   document.getElementById('tab-memory').classList.add('active');
   document.querySelectorAll('.tabs .tab[data-tab]').forEach(t => t.classList.remove('active'));
@@ -423,7 +396,18 @@ async function reloadWords() {
     return;
   }
 
+  if (!session) {
+    session = {
+      name: currentStudent, grade: currentGrade, date: new Date().toISOString(),
+      memory: { count: 0, scores: [] },
+      order: { count: 0, scores: [] },
+      write: { count: 0, scores: [] },
+      saved: false
+    };
+  }
+
   document.getElementById('gamesArea').classList.remove('hidden');
+  document.getElementById('wordsInfo').textContent = WORDS.length;
   updateAllCounters();
   initMemoryGame();
   initOrderGame();
@@ -463,14 +447,8 @@ document.addEventListener('click', e => {
   }
 });
 
-// ============================================================
-// 🛡️ العدّادات — مع حماية من session = null
-// ============================================================
 function updateAllCounters() {
-  if (!session) {
-    console.warn('⚠️ updateAllCounters: session غير معرّف');
-    return;
-  }
+  if (!session) return;
   updateCounter('mem', 'memTarget');
   updateCounter('ord', 'ordTarget');
   updateCounter('wr', 'wrTarget');
@@ -481,16 +459,14 @@ function updateCounter(key, targetKey) {
   const el = document.getElementById(key + 'Counter');
   if (!el) return;
   const count = session[key].count;
-  const target = SETTINGS[targetKey];
+  const target = SETTINGS[targetKey] || 3;
   el.textContent = `${count}/${target}`;
   el.classList.toggle('done', count >= target);
   const pill = document.getElementById('pill-' + (key === 'wr' ? 'write' : key));
   if (pill) pill.classList.toggle('done', count >= target);
 }
 
-// ============================================================
-// لعبة الذاكرة
-// ============================================================
+// ===== الذاكرة =====
 let memState = { cards: [], flipped: [], matched: 0, moves: 0, lock: false, totalPairs: 0, active: false };
 
 function initMemoryGame() {
@@ -577,9 +553,7 @@ function finishMemory() {
   }, 2000);
 }
 
-// ============================================================
-// ترتيب الحروف
-// ============================================================
+// ===== ترتيب الحروف =====
 let ordState = {
   words: [], index: 0, current: null,
   answer: [], letters: [], timer: null, timeLeft: 0, score: 0, locked: false, active: false
@@ -610,7 +584,7 @@ function loadOrderWord() {
 }
 
 function startOrderTimer() {
-  ordState.timeLeft = SETTINGS.timer;
+  ordState.timeLeft = SETTINGS.timer || 30;
   document.getElementById('ordTimer').textContent = ordState.timeLeft;
   clearInterval(ordState.timer);
   ordState.timer = setInterval(() => {
@@ -700,9 +674,7 @@ function finishOrder() {
   }, 2000);
 }
 
-// ============================================================
-// الكتابة
-// ============================================================
+// ===== الكتابة =====
 let wrState = { words: [], index: 0, current: null, animating: false, timer: null, active: false };
 
 function initWriteGame() {
@@ -848,7 +820,7 @@ function checkWriteComplete() {
 }
 
 // ============================================================
-// حفظ/تحديث النتيجة
+// حفظ/تحديث النتيجة (مع حماية كاملة)
 // ============================================================
 async function checkAllDone() {
   if (!session) return;
@@ -866,10 +838,8 @@ async function checkAllDone() {
     const ordAvg = avg(session.order.scores);
     const wrAvg = avg(session.write.scores);
 
-    console.log('🔍 البحث عن سجل موجود للصف', session.grade);
     const q = query(collection(db, "results"), where("grade", "==", session.grade));
     const snap = await getDocs(q);
-    console.log('📋 عدد السجلات في الصف:', snap.size);
 
     const normalizedName = session.name.trim().toLowerCase();
     let existingDoc = null;
@@ -881,7 +851,6 @@ async function checkAllDone() {
     });
 
     if (existingDoc) {
-      console.log('✅ وُجد سجل موجود، تحديثه...');
       const existing = existingDoc.data();
 
       const newMemCount = (existing.memory_count || 0) + session.memory.count;
@@ -916,7 +885,6 @@ async function checkAllDone() {
       }, 300);
 
     } else {
-      console.log('🆕 إنشاء سجل جديد...');
       const total = Math.round((memAvg + ordAvg + wrAvg) / 3);
       const record = {
         name: session.name,
