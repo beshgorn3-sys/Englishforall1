@@ -78,46 +78,31 @@ hr { border: none; border-top: 1px solid #334155; margin: 12px 0; }
 .stat-card .stat-label { font-size: 13px; color: #94a3b8; margin-top: 4px; }
 
 #pdfExportArea {
-  position: fixed;
-  left: -9999px;
-  top: 0;
-  width: 297mm;
-  padding: 15mm;
-  background: #fff;
-  color: #1e293b;
-  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  position: fixed; left: -9999px; top: 0; width: 297mm; padding: 15mm;
+  background: #fff; color: #1e293b; font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
 }
 #pdfExportArea.light { background: #fff; color: #1e293b; }
 #pdfExportArea.dark  { background: #0f172a; color: #e2e8f0; }
-
 .pdf-cover { text-align: center; padding: 20px 0; border-bottom: 3px solid #3b82f6; margin-bottom: 20px; }
 .pdf-cover h1 { font-size: 28px; color: #3b82f6; margin-bottom: 8px; }
 .pdf-cover .subtitle { font-size: 16px; margin-bottom: 4px; }
 .pdf-cover .meta { font-size: 13px; opacity: .8; }
-
 .pdf-stats { display: flex; gap: 16px; margin-bottom: 20px; justify-content: center; }
 .pdf-stat-box { flex: 1; max-width: 200px; padding: 12px; border-radius: 10px;
   background: rgba(59,130,246,0.1); border: 1px solid #3b82f6; text-align: center; }
 .pdf-stat-box .num { font-size: 24px; font-weight: 700; color: #3b82f6; }
 .pdf-stat-box .lbl { font-size: 13px; opacity: .8; }
-
 #pdfExportArea table { width: 100%; border-collapse: collapse; font-size: 12px; }
-#pdfExportArea thead th {
-  background: #3b82f6; color: #fff; padding: 10px 6px;
-  font-weight: 700; text-align: center; border: 1px solid rgba(255,255,255,0.2);
-}
-#pdfExportArea tbody td {
-  padding: 8px 6px; text-align: center;
-  border: 1px solid rgba(148,163,184,0.3);
-}
+#pdfExportArea thead th { background: #3b82f6; color: #fff; padding: 10px 6px;
+  font-weight: 700; text-align: center; border: 1px solid rgba(255,255,255,0.2); }
+#pdfExportArea tbody td { padding: 8px 6px; text-align: center;
+  border: 1px solid rgba(148,163,184,0.3); }
 #pdfExportArea.light tbody tr:nth-child(even) td { background: #f1f5f9; }
 #pdfExportArea.dark  tbody tr:nth-child(even) td { background: rgba(255,255,255,0.03); }
 #pdfExportArea .pdf-total { font-weight: 700; color: #3b82f6; }
 #pdfExportArea .pdf-count { font-size: 11px; opacity: .8; }
-
 .pdf-footer { margin-top: 20px; padding-top: 12px; border-top: 2px solid #3b82f6;
   text-align: center; font-size: 12px; opacity: .7; }
-
 @media (max-width: 700px) {
   .data-table { font-size: 12px; }
   .data-table th, .data-table td { padding: 6px 4px; }
@@ -167,16 +152,12 @@ hr { border: none; border-top: 1px solid #334155; margin: 12px 0; }
       <label>عدد كلمات ترتيب الحروف: <input type="number" id="setOrdCount" min="1" max="20" value="6"></label>
       <label>عدد كلمات نشاط الكتابة: <input type="number" id="setWrCount" min="1" max="20" value="6"></label>
       <label>زمن كل كلمة (ثانية): <input type="number" id="setTimer" min="5" max="120" value="30"></label>
-
       <hr>
-
       <h3>🏆 شروط الإنجاز</h3>
       <label>عدد مرات إتمام الذاكرة المطلوبة: <input type="number" id="setMemTarget" min="1" max="20" value="3"></label>
       <label>عدد مرات إتمام الحروف المطلوبة: <input type="number" id="setOrdTarget" min="1" max="20" value="3"></label>
       <label>عدد مرات إتمام الكتابة المطلوبة: <input type="number" id="setWrTarget" min="1" max="20" value="3"></label>
-
       <hr>
-
       <h3>✍️ تنسيق لوح الكتابة</h3>
       <label>نمط الخط:
         <select id="setFontFamily">
@@ -205,7 +186,6 @@ hr { border: none; border-top: 1px solid #334155; margin: 12px 0; }
       <label>لون خطوط الدفتر:
         <span class="color-row"><input type="color" id="setLineColor" value="#e2e8f0"></span>
       </label>
-
       <button class="btn primary" onclick="saveSettings()">💾 حفظ الإعدادات</button>
     </div>
   </section>
@@ -225,26 +205,19 @@ hr { border: none; border-top: 1px solid #334155; margin: 12px 0; }
         <div class="stat-label">إجمالي مرات الإنجاز</div>
       </div>
     </div>
-
     <div class="export-bar">
       <button class="btn success" onclick="exportCSV()">📄 تصدير CSV</button>
       <button class="btn success" onclick="exportPDF()">📕 تصدير PDF</button>
       <button class="btn primary" onclick="renderResults()">🔄 تحديث القائمة</button>
     </div>
-
     <div id="resultsEmpty" class="empty">لا توجد نتائج بعد.</div>
-
     <table class="data-table">
       <thead><tr>
-        <th>#</th>
-        <th>الطالب</th>
-        <th>الصف</th>
+        <th>#</th><th>الطالب</th><th>الصف</th>
         <th class="mem-col">🎴 الذاكرة</th>
         <th class="ord-col">🔤 الحروف</th>
         <th class="wr-col">✍️ الكتابة</th>
-        <th>المجموع</th>
-        <th>آخر إنجاز</th>
-        <th>حذف</th>
+        <th>المجموع</th><th>آخر إنجاز</th><th>حذف</th>
       </tr></thead>
       <tbody id="resultsTable"></tbody>
     </table>
@@ -253,21 +226,11 @@ hr { border: none; border-top: 1px solid #334155; margin: 12px 0; }
   <section id="admin-export" class="tab-content">
     <div class="settings-box">
       <h3>📤 إعدادات تصدير التقرير</h3>
-      <label>عنوان التقرير:
-        <input type="text" id="expTitle" value="سجل نتائج الطلاب">
-      </label>
-      <label>اسم المدرسة (اختياري):
-        <input type="text" id="expSchool" value="">
-      </label>
-      <label>اسم المعلم (اختياري):
-        <input type="text" id="expTeacher" value="">
-      </label>
-      <label>تذييل التقرير:
-        <input type="text" id="expFooter" value="منصة تعلم الإنجليزية التفاعلية">
-      </label>
-
+      <label>عنوان التقرير: <input type="text" id="expTitle" value="سجل نتائج الطلاب"></label>
+      <label>اسم المدرسة (اختياري): <input type="text" id="expSchool" value=""></label>
+      <label>اسم المعلم (اختياري): <input type="text" id="expTeacher" value=""></label>
+      <label>تذييل التقرير: <input type="text" id="expFooter" value="منصة تعلم الإنجليزية التفاعلية"></label>
       <hr>
-
       <h3>🎨 التنسيق</h3>
       <label>نمط PDF:
         <select id="expStyle">
@@ -291,23 +254,14 @@ hr { border: none; border-top: 1px solid #334155; margin: 12px 0; }
       <label>لون رأس الجدول:
         <span class="color-row"><input type="color" id="expHeaderColor" value="#3b82f6"></span>
       </label>
-
       <hr>
-
       <h3>🔧 خيارات</h3>
       <label>إظهار الإحصائيات في رأس PDF:
-        <select id="expShowStats">
-          <option value="yes" selected>نعم</option>
-          <option value="no">لا</option>
-        </select>
+        <select id="expShowStats"><option value="yes" selected>نعم</option><option value="no">لا</option></select>
       </label>
       <label>إظهار عمود التاريخ:
-        <select id="expShowDate">
-          <option value="yes" selected>نعم</option>
-          <option value="no">لا</option>
-        </select>
+        <select id="expShowDate"><option value="yes" selected>نعم</option><option value="no">لا</option></select>
       </label>
-
       <button class="btn primary" onclick="saveExportSettings()">💾 حفظ إعدادات التصدير</button>
     </div>
   </section>
@@ -335,16 +289,10 @@ let currentGrade = 5;
 let wordsCountCache = 0;
 let lastResultsCache = [];
 let exportSettings = {
-  title: 'سجل نتائج الطلاب',
-  school: '',
-  teacher: '',
-  footer: 'منصة تعلم الإنجليزية التفاعلية',
-  style: 'light',
-  orientation: 'landscape',
-  fontSize: 'medium',
-  headerColor: '#3b82f6',
-  showStats: 'yes',
-  showDate: 'yes'
+  title: 'سجل نتائج الطلاب', school: '', teacher: '',
+  footer: 'منصة تعلم الإنجليزية التفاعلية', style: 'light',
+  orientation: 'landscape', fontSize: 'medium',
+  headerColor: '#3b82f6', showStats: 'yes', showDate: 'yes'
 };
 
 function switchGrade(grade, btn) {
@@ -367,44 +315,30 @@ document.addEventListener('click', e => {
   }
 });
 
-// ============================================================
-// الكلمات — مع ضمان أن grade = رقم
-// ============================================================
 async function renderAdminWords() {
   const tbody = document.getElementById('wordsTable');
   const loading = document.getElementById('wordsLoading');
   const countEl = document.getElementById('wordsCount');
-  tbody.innerHTML = '';
-  loading.style.display = 'block';
-  loading.textContent = 'جاري التحميل...';
-
+  tbody.innerHTML = ''; loading.style.display = 'block'; loading.textContent = 'جاري التحميل...';
   try {
-    // محاولة بـ grade = رقم
     let words = [];
     const q = query(collection(db, "words"), where("grade", "==", currentGrade));
     const snap = await getDocs(q);
     words = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-
-    // إذا لم نجد → جرّب النص
     if (words.length === 0) {
       const q2 = query(collection(db, "words"), where("grade", "==", String(currentGrade)));
       const snap2 = await getDocs(q2);
       words = snap2.docs.map(d => ({ id: d.id, ...d.data() }));
     }
-
-    // إذا لم نجد → جرّب جلب الكل وفلترة محلياً
     if (words.length === 0) {
       const allSnap = await getDocs(collection(db, "words"));
       const allWords = allSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       words = allWords.filter(w => Number(w.grade) === currentGrade);
     }
-
     loading.style.display = 'none';
     wordsCountCache = words.length;
-
     countEl.style.display = 'block';
-    countEl.textContent = `📊 عدد الكلمات المتاحة لهذا الصف: ${words.length} كلمة (التطبيق يختار منها عشوائياً في كل جولة)`;
-
+    countEl.textContent = `📊 عدد الكلمات المتاحة لهذا الصف: ${words.length} كلمة`;
     if (!words.length) {
       tbody.innerHTML = '<tr><td colspan="4" style="color:#94a3b8;padding:20px">لا توجد كلمات لهذا الصف بعد</td></tr>';
       return;
@@ -424,7 +358,7 @@ async function renderAdminWords() {
     });
   } catch (err) {
     console.error('❌ خطأ في تحميل الكلمات:', err);
-    loading.textContent = '⚠️ خطأ في التحميل: ' + err.message;
+    loading.textContent = '⚠️ خطأ: ' + err.message;
   }
 }
 
@@ -433,9 +367,7 @@ async function addWord() {
   const ar = document.getElementById('newAr').value.trim();
   if (!en || !ar) { alert('أدخل الكلمة والترجمة'); return; }
   try {
-    // 🔥 حفظ grade كرقم دائماً
     await addDoc(collection(db, "words"), { en, ar, grade: Number(currentGrade) });
-    console.log('✅ تمت إضافة كلمة:', en, '- grade:', currentGrade);
     document.getElementById('newEn').value = '';
     document.getElementById('newAr').value = '';
     renderAdminWords();
@@ -456,9 +388,6 @@ async function deleteWord(id) {
   }
 }
 
-// ============================================================
-// الإعدادات
-// ============================================================
 async function loadSettingsUI() {
   try {
     const snap = await getDocs(collection(db, "settings"));
@@ -472,9 +401,7 @@ async function loadSettingsUI() {
     snap.forEach(d => {
       const data = d.data();
       if (data.type === 'export') return;
-      if (Number(data.grade) === currentGrade) {
-        s = { ...s, ...data };
-      }
+      if (Number(data.grade) === currentGrade) s = { ...s, ...data };
     });
     document.getElementById('setMemCount').value = s.memCount;
     document.getElementById('setOrdCount').value = s.ordCount;
@@ -511,34 +438,15 @@ async function saveSettings() {
     writeSpeed: +document.getElementById('setWriteSpeed').value || 450,
     lineColor: document.getElementById('setLineColor').value
   };
-
-  const warnings = [];
-  if (s.memCount > wordsCountCache && wordsCountCache > 0) {
-    warnings.push(`عدد كلمات الذاكرة (${s.memCount}) أكبر من المتاح (${wordsCountCache}). سيُستخدم ${wordsCountCache} فقط.`);
-  }
-  if (s.ordCount > wordsCountCache && wordsCountCache > 0) {
-    warnings.push(`عدد كلمات ترتيب الحروف (${s.ordCount}) أكبر من المتاح (${wordsCountCache}). سيُستخدم ${wordsCountCache} فقط.`);
-  }
-  if (s.wrCount > wordsCountCache && wordsCountCache > 0) {
-    warnings.push(`عدد كلمات الكتابة (${s.wrCount}) أكبر من المتاح (${wordsCountCache}). سيُستخدم ${wordsCountCache} فقط.`);
-  }
-  if (warnings.length) {
-    const ok = confirm('⚠️ تحذيرات:\n\n' + warnings.join('\n') + '\n\nهل تريد الحفظ على أي حال؟');
-    if (!ok) return;
-  }
-
   try {
     await setDoc(doc(db, "settings", "config-" + currentGrade), s);
-    alert('✅ تم حفظ الإعدادات للصف ' + (currentGrade === 5 ? 'الخامس' : 'السادس'));
+    alert('✅ تم حفظ الإعدادات');
   } catch (err) {
-    console.error('❌ خطأ في الحفظ:', err);
+    console.error('❌ خطأ:', err);
     alert('⚠️ فشل الحفظ: ' + err.message);
   }
 }
 
-// ============================================================
-// إعدادات التصدير
-// ============================================================
 async function loadExportSettingsUI() {
   try {
     const snap = await getDocs(collection(db, "settings"));
@@ -558,9 +466,7 @@ async function loadExportSettingsUI() {
     document.getElementById('expHeaderColor').value = s.headerColor;
     document.getElementById('expShowStats').value = s.showStats;
     document.getElementById('expShowDate').value = s.showDate;
-  } catch (err) {
-    console.error('❌ خطأ في تحميل إعدادات التصدير:', err);
-  }
+  } catch (err) { console.error(err); }
 }
 
 async function saveExportSettings() {
@@ -581,33 +487,24 @@ async function saveExportSettings() {
     await setDoc(doc(db, "settings", "export"), s);
     exportSettings = s;
     alert('✅ تم حفظ إعدادات التصدير');
-  } catch (err) {
-    console.error('❌ خطأ في الحفظ:', err);
-    alert('⚠️ فشل الحفظ: ' + err.message);
-  }
+  } catch (err) { alert('⚠️ فشل الحفظ: ' + err.message); }
 }
 
-// ============================================================
-// النتائج
-// ============================================================
 async function renderResults() {
   const tbody = document.getElementById('resultsTable');
   const empty = document.getElementById('resultsEmpty');
   const statsBar = document.getElementById('statsBar');
   tbody.innerHTML = '';
-
   try {
     let results = [];
     const q = query(collection(db, "results"), where("grade", "==", currentGrade));
     const snap = await getDocs(q);
     results = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-
     if (results.length === 0) {
       const allSnap = await getDocs(collection(db, "results"));
       const allResults = allSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       results = allResults.filter(r => Number(r.grade) === currentGrade);
     }
-
     results.sort((a, b) => new Date(b.date) - new Date(a.date));
     lastResultsCache = results;
 
@@ -634,33 +531,18 @@ async function renderResults() {
         <td>${i + 1}</td>
         <td>${r.name || ''}</td>
         <td><span class="grade-tag">${r.grade === 5 ? 'خامس' : 'سادس'}</span></td>
-        <td>
-          <div class="result-cell">
-            <div class="result-score">${r.memory_score || 0}%</div>
-            <div class="result-count mem">×${r.memory_count || 0}</div>
-          </div>
-        </td>
-        <td>
-          <div class="result-cell">
-            <div class="result-score">${r.order_score || 0}%</div>
-            <div class="result-count ord">×${r.order_count || 0}</div>
-          </div>
-        </td>
-        <td>
-          <div class="result-cell">
-            <div class="result-score">${r.write_score || 0}%</div>
-            <div class="result-count wr">×${r.write_count || 0}</div>
-          </div>
-        </td>
+        <td><div class="result-cell"><div class="result-score">${r.memory_score || 0}%</div><div class="result-count mem">×${r.memory_count || 0}</div></div></td>
+        <td><div class="result-cell"><div class="result-score">${r.order_score || 0}%</div><div class="result-count ord">×${r.order_count || 0}</div></div></td>
+        <td><div class="result-cell"><div class="result-score">${r.write_score || 0}%</div><div class="result-count wr">×${r.write_count || 0}</div></div></td>
         <td><span class="total-badge">${r.total || 0}%</span></td>
         <td>${d}</td>
         <td><button class="btn small danger" onclick="deleteResult('${r.id}')">🗑</button></td>`;
       tbody.appendChild(tr);
     });
   } catch (err) {
-    console.error('❌ خطأ في تحميل النتائج:', err);
+    console.error('❌ خطأ:', err);
     empty.style.display = 'block';
-    empty.textContent = '⚠️ خطأ في التحميل: ' + err.message;
+    empty.textContent = '⚠️ خطأ: ' + err.message;
     statsBar.style.display = 'none';
   }
 }
@@ -670,26 +552,18 @@ async function deleteResult(id) {
   try {
     await deleteDoc(doc(db, "results", id));
     renderResults();
-  } catch (err) {
-    console.error('❌ خطأ في الحذف:', err);
-    alert('⚠️ فشل الحذف: ' + err.message);
-  }
+  } catch (err) { alert('⚠️ فشل الحذف: ' + err.message); }
 }
 
-// ============================================================
-// التصدير
-// ============================================================
 function getGradeLabel() {
   return currentGrade === 5 ? 'الصف الخامس' : 'الصف السادس';
 }
 
 function exportCSV() {
   if (!lastResultsCache.length) { alert('لا توجد نتائج للتصدير'); return; }
-
   const s = exportSettings;
   const dateStr = new Date().toLocaleDateString('ar-EG');
   const timeStr = new Date().toLocaleTimeString('ar-EG');
-
   const lines = [];
   lines.push([s.title]);
   lines.push(['الصف', getGradeLabel()]);
@@ -697,27 +571,18 @@ function exportCSV() {
   if (s.teacher) lines.push(['المعلم', s.teacher]);
   lines.push(['تاريخ التصدير', dateStr + ' - ' + timeStr]);
   lines.push([]);
-
-  const header = ['#', 'الطالب', 'الصف',
-    'الذاكرة (%)', 'مرات الذاكرة',
-    'الحروف (%)', 'مرات الحروف',
-    'الكتابة (%)', 'مرات الكتابة',
-    'المجموع (%)'];
+  const header = ['#', 'الطالب', 'الصف', 'الذاكرة (%)', 'مرات الذاكرة',
+    'الحروف (%)', 'مرات الحروف', 'الكتابة (%)', 'مرات الكتابة', 'المجموع (%)'];
   if (s.showDate === 'yes') header.push('آخر إنجاز');
   lines.push(header);
-
   lastResultsCache.forEach((r, i) => {
-    const row = [
-      i + 1, r.name || '', r.grade === 5 ? 'خامس' : 'سادس',
+    const row = [i + 1, r.name || '', r.grade === 5 ? 'خامس' : 'سادس',
       r.memory_score || 0, r.memory_count || 0,
       r.order_score || 0, r.order_count || 0,
-      r.write_score || 0, r.write_count || 0,
-      r.total || 0
-    ];
+      r.write_score || 0, r.write_count || 0, r.total || 0];
     if (s.showDate === 'yes') row.push(r.date ? new Date(r.date).toLocaleDateString('ar-EG') : '-');
     lines.push(row);
   });
-
   const totalStudents = lastResultsCache.length;
   const avgTotal = Math.round(lastResultsCache.reduce((s, r) => s + (r.total || 0), 0) / totalStudents);
   const totalPlays = lastResultsCache.reduce((s, r) =>
@@ -729,17 +594,11 @@ function exportCSV() {
   lines.push(['إجمالي مرات الإنجاز', totalPlays]);
   lines.push([]);
   lines.push([s.footer]);
-
-  const csv = lines.map(row =>
-    row.map(cell => {
-      const str = String(cell);
-      if (str.includes(',') || str.includes('"') || str.includes('\n')) {
-        return '"' + str.replace(/"/g, '""') + '"';
-      }
-      return str;
-    }).join(',')
-  ).join('\r\n');
-
+  const csv = lines.map(row => row.map(cell => {
+    const str = String(cell);
+    if (str.includes(',') || str.includes('"') || str.includes('\n')) return '"' + str.replace(/"/g, '""') + '"';
+    return str;
+  }).join(',')).join('\r\n');
   const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -758,42 +617,20 @@ function buildPDFHTML() {
   const timeStr = new Date().toLocaleTimeString('ar-EG');
   const fontSizeMap = { small: '10px', medium: '12px', large: '14px' };
   const fontSize = fontSizeMap[s.fontSize] || '12px';
-
   const totalStudents = lastResultsCache.length;
   const avgTotal = Math.round(lastResultsCache.reduce((s, r) => s + (r.total || 0), 0) / totalStudents);
   const totalPlays = lastResultsCache.reduce((s, r) =>
     s + (r.memory_count || 0) + (r.order_count || 0) + (r.write_count || 0), 0);
-
-  let html = `
-    <div class="pdf-cover">
-      <h1>${s.title}</h1>
-      <div class="subtitle">📚 ${getGradeLabel()}</div>
-      ${s.school ? `<div class="subtitle">🏫 ${s.school}</div>` : ''}
-      ${s.teacher ? `<div class="subtitle">👨‍🏫 ${s.teacher}</div>` : ''}
-      <div class="meta">📅 ${dateStr} - 🕒 ${timeStr}</div>
-    </div>
-  `;
-
+  let html = `<div class="pdf-cover"><h1>${s.title}</h1><div class="subtitle">📚 ${getGradeLabel()}</div>${s.school ? `<div class="subtitle">🏫 ${s.school}</div>` : ''}${s.teacher ? `<div class="subtitle">👨‍🏫 ${s.teacher}</div>` : ''}<div class="meta">📅 ${dateStr} - 🕒 ${timeStr}</div></div>`;
   if (s.showStats === 'yes') {
-    html += `
-      <div class="pdf-stats">
-        <div class="pdf-stat-box"><div class="num">${totalStudents}</div><div class="lbl">عدد الطلاب</div></div>
-        <div class="pdf-stat-box"><div class="num">${avgTotal}%</div><div class="lbl">متوسط النتائج</div></div>
-        <div class="pdf-stat-box"><div class="num">${totalPlays}</div><div class="lbl">إجمالي مرات الإنجاز</div></div>
-      </div>
-    `;
+    html += `<div class="pdf-stats"><div class="pdf-stat-box"><div class="num">${totalStudents}</div><div class="lbl">عدد الطلاب</div></div><div class="pdf-stat-box"><div class="num">${avgTotal}%</div><div class="lbl">متوسط النتائج</div></div><div class="pdf-stat-box"><div class="num">${totalPlays}</div><div class="lbl">إجمالي مرات الإنجاز</div></div></div>`;
   }
-
-  html += `<table style="font-size:${fontSize}">`;
-  html += `<thead><tr style="background:${s.headerColor}">`;
-  html += `<th>#</th><th>الطالب</th><th>الصف</th><th>🎴 الذاكرة</th><th>🔤 الحروف</th><th>✍️ الكتابة</th><th>المجموع</th>`;
+  html += `<table style="font-size:${fontSize}"><thead><tr style="background:${s.headerColor}"><th>#</th><th>الطالب</th><th>الصف</th><th>🎴 الذاكرة</th><th>🔤 الحروف</th><th>✍️ الكتابة</th><th>المجموع</th>`;
   if (s.showDate === 'yes') html += `<th>آخر إنجاز</th>`;
   html += `</tr></thead><tbody>`;
-
   lastResultsCache.forEach((r, i) => {
     const d = r.date ? new Date(r.date).toLocaleDateString('ar-EG') : '-';
-    html += `<tr>`;
-    html += `<td>${i + 1}</td><td>${r.name || ''}</td><td>${r.grade === 5 ? 'خامس' : 'سادس'}</td>`;
+    html += `<tr><td>${i + 1}</td><td>${r.name || ''}</td><td>${r.grade === 5 ? 'خامس' : 'سادس'}</td>`;
     html += `<td>${r.memory_score || 0}% <span class="pdf-count">(×${r.memory_count || 0})</span></td>`;
     html += `<td>${r.order_score || 0}% <span class="pdf-count">(×${r.order_count || 0})</span></td>`;
     html += `<td>${r.write_score || 0}% <span class="pdf-count">(×${r.write_count || 0})</span></td>`;
@@ -801,21 +638,17 @@ function buildPDFHTML() {
     if (s.showDate === 'yes') html += `<td>${d}</td>`;
     html += `</tr>`;
   });
-
-  html += `</tbody></table>`;
-  html += `<div class="pdf-footer">${s.footer}</div>`;
+  html += `</tbody></table><div class="pdf-footer">${s.footer}</div>`;
   return html;
 }
 
 function exportPDF() {
   if (!lastResultsCache.length) { alert('لا توجد نتائج للتصدير'); return; }
-
   const s = exportSettings;
   const area = document.getElementById('pdfExportArea');
   area.className = s.style;
   area.innerHTML = buildPDFHTML();
   area.style.display = 'block';
-
   const opt = {
     margin: 5,
     filename: `${s.title.replace(/\s+/g, '-')}-${currentGrade === 5 ? 'الصف-الخامس' : 'الصف-السادس'}-${new Date().toISOString().slice(0, 10)}.pdf`,
@@ -824,12 +657,11 @@ function exportPDF() {
     jsPDF: { unit: 'mm', format: 'a4', orientation: s.orientation },
     pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
   };
-
   html2pdf().set(opt).from(area).save().then(() => {
     area.style.display = 'none';
     area.innerHTML = '';
   }).catch(err => {
-    console.error('❌ خطأ في التصدير:', err);
+    console.error('❌ خطأ:', err);
     alert('⚠️ حدث خطأ أثناء التصدير: ' + err.message);
     area.style.display = 'none';
     area.innerHTML = '';
@@ -861,7 +693,6 @@ renderAdminWords();
 loadSettingsUI();
 renderResults();
 loadExportSettingsUI();
-
 console.log('✅ لوحة المدير جاهزة');
 </script>
 </body>
