@@ -77,7 +77,6 @@ hr { border: none; border-top: 1px solid #334155; margin: 12px 0; }
 .stat-card .stat-num { font-size: 24px; font-weight: 700; color: #3b82f6; }
 .stat-card .stat-label { font-size: 13px; color: #94a3b8; margin-top: 4px; }
 
-/* ===== PDF Export Area ===== */
 #pdfExportArea {
   position: fixed;
   left: -9999px;
@@ -147,7 +146,6 @@ hr { border: none; border-top: 1px solid #334155; margin: 12px 0; }
     <button class="tab" data-admin-tab="export">📤 إعدادات التصدير</button>
   </nav>
 
-  <!-- ===== الكلمات ===== -->
   <section id="admin-words" class="tab-content active">
     <div class="admin-form">
       <input id="newEn" placeholder="الكلمة الإنجليزية" onkeydown="if(event.key==='Enter')addWord()">
@@ -162,7 +160,6 @@ hr { border: none; border-top: 1px solid #334155; margin: 12px 0; }
     </table>
   </section>
 
-  <!-- ===== الإعدادات ===== -->
   <section id="admin-settings" class="tab-content">
     <div class="settings-box">
       <h3>⚙️ إعدادات الألعاب</h3>
@@ -213,7 +210,6 @@ hr { border: none; border-top: 1px solid #334155; margin: 12px 0; }
     </div>
   </section>
 
-  <!-- ===== النتائج ===== -->
   <section id="admin-results" class="tab-content">
     <div id="statsBar" class="stats-bar" style="display:none">
       <div class="stat-card">
@@ -254,7 +250,6 @@ hr { border: none; border-top: 1px solid #334155; margin: 12px 0; }
     </table>
   </section>
 
-  <!-- ===== إعدادات التصدير ===== -->
   <section id="admin-export" class="tab-content">
     <div class="settings-box">
       <h3>📤 إعدادات تصدير التقرير</h3>
@@ -318,7 +313,6 @@ hr { border: none; border-top: 1px solid #334155; margin: 12px 0; }
   </section>
 </div>
 
-<!-- ===== منطقة التصدير (مخفية) ===== -->
 <div id="pdfExportArea" class="light" style="display:none"></div>
 
 <script type="module">
@@ -353,7 +347,6 @@ let exportSettings = {
   showDate: 'yes'
 };
 
-// ===== تبديل الصف =====
 function switchGrade(grade, btn) {
   currentGrade = grade;
   document.querySelectorAll('.grade-sel-btn').forEach(b => b.classList.remove('active'));
@@ -363,7 +356,6 @@ function switchGrade(grade, btn) {
   renderResults();
 }
 
-// ===== التبويبات =====
 document.addEventListener('click', e => {
   if (e.target.classList.contains('tab') && e.target.dataset.adminTab) {
     document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
@@ -376,7 +368,7 @@ document.addEventListener('click', e => {
 });
 
 // ============================================================
-// الكلمات
+// الكلمات — مع ضمان أن grade = رقم
 // ============================================================
 async function renderAdminWords() {
   const tbody = document.getElementById('wordsTable');
@@ -387,9 +379,26 @@ async function renderAdminWords() {
   loading.textContent = 'جاري التحميل...';
 
   try {
+    // محاولة بـ grade = رقم
+    let words = [];
     const q = query(collection(db, "words"), where("grade", "==", currentGrade));
     const snap = await getDocs(q);
-    const words = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    words = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+    // إذا لم نجد → جرّب النص
+    if (words.length === 0) {
+      const q2 = query(collection(db, "words"), where("grade", "==", String(currentGrade)));
+      const snap2 = await getDocs(q2);
+      words = snap2.docs.map(d => ({ id: d.id, ...d.data() }));
+    }
+
+    // إذا لم نجد → جرّب جلب الكل وفلترة محلياً
+    if (words.length === 0) {
+      const allSnap = await getDocs(collection(db, "words"));
+      const allWords = allSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      words = allWords.filter(w => Number(w.grade) === currentGrade);
+    }
+
     loading.style.display = 'none';
     wordsCountCache = words.length;
 
@@ -424,7 +433,9 @@ async function addWord() {
   const ar = document.getElementById('newAr').value.trim();
   if (!en || !ar) { alert('أدخل الكلمة والترجمة'); return; }
   try {
-    await addDoc(collection(db, "words"), { en, ar, grade: currentGrade });
+    // 🔥 حفظ grade كرقم دائماً
+    await addDoc(collection(db, "words"), { en, ar, grade: Number(currentGrade) });
+    console.log('✅ تمت إضافة كلمة:', en, '- grade:', currentGrade);
     document.getElementById('newEn').value = '';
     document.getElementById('newAr').value = '';
     renderAdminWords();
@@ -460,7 +471,8 @@ async function loadSettingsUI() {
     };
     snap.forEach(d => {
       const data = d.data();
-      if (data.grade === currentGrade && data.type !== 'export') {
+      if (data.type === 'export') return;
+      if (Number(data.grade) === currentGrade) {
         s = { ...s, ...data };
       }
     });
@@ -484,7 +496,7 @@ async function loadSettingsUI() {
 
 async function saveSettings() {
   const s = {
-    grade: currentGrade,
+    grade: Number(currentGrade),
     memCount: +document.getElementById('setMemCount').value || 6,
     ordCount: +document.getElementById('setOrdCount').value || 6,
     wrCount: +document.getElementById('setWrCount').value || 6,
@@ -500,7 +512,6 @@ async function saveSettings() {
     lineColor: document.getElementById('setLineColor').value
   };
 
-  // تحذيرات
   const warnings = [];
   if (s.memCount > wordsCountCache && wordsCountCache > 0) {
     warnings.push(`عدد كلمات الذاكرة (${s.memCount}) أكبر من المتاح (${wordsCountCache}). سيُستخدم ${wordsCountCache} فقط.`);
@@ -577,7 +588,7 @@ async function saveExportSettings() {
 }
 
 // ============================================================
-// النتائج (استعلام بسيط بحقل واحد — بدون فهارس مركّبة)
+// النتائج
 // ============================================================
 async function renderResults() {
   const tbody = document.getElementById('resultsTable');
@@ -586,12 +597,18 @@ async function renderResults() {
   tbody.innerHTML = '';
 
   try {
-    // ✅ استعلام بسيط — لا يحتاج فهرساً مركباً
+    let results = [];
     const q = query(collection(db, "results"), where("grade", "==", currentGrade));
     const snap = await getDocs(q);
-    const results = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    results.sort((a, b) => new Date(b.date) - new Date(a.date));
+    results = snap.docs.map(d => ({ id: d.id, ...d.data() }));
 
+    if (results.length === 0) {
+      const allSnap = await getDocs(collection(db, "results"));
+      const allResults = allSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      results = allResults.filter(r => Number(r.grade) === currentGrade);
+    }
+
+    results.sort((a, b) => new Date(b.date) - new Date(a.date));
     lastResultsCache = results;
 
     if (!results.length) {
@@ -602,7 +619,6 @@ async function renderResults() {
     empty.style.display = 'none';
     statsBar.style.display = 'flex';
 
-    // الإحصائيات
     const totalStudents = results.length;
     const avgTotal = Math.round(results.reduce((s, r) => s + (r.total || 0), 0) / totalStudents);
     const totalPlays = results.reduce((s, r) =>
@@ -611,7 +627,6 @@ async function renderResults() {
     document.getElementById('statAvgTotal').textContent = avgTotal + '%';
     document.getElementById('statTotalPlays').textContent = totalPlays;
 
-    // الجدول
     results.forEach((r, i) => {
       const tr = document.createElement('tr');
       const d = r.date ? new Date(r.date).toLocaleDateString('ar-EG') : '-';
@@ -668,7 +683,6 @@ function getGradeLabel() {
   return currentGrade === 5 ? 'الصف الخامس' : 'الصف السادس';
 }
 
-// ----- CSV -----
 function exportCSV() {
   if (!lastResultsCache.length) { alert('لا توجد نتائج للتصدير'); return; }
 
@@ -677,8 +691,6 @@ function exportCSV() {
   const timeStr = new Date().toLocaleTimeString('ar-EG');
 
   const lines = [];
-
-  // ترويسة
   lines.push([s.title]);
   lines.push(['الصف', getGradeLabel()]);
   if (s.school) lines.push(['المدرسة', s.school]);
@@ -686,7 +698,6 @@ function exportCSV() {
   lines.push(['تاريخ التصدير', dateStr + ' - ' + timeStr]);
   lines.push([]);
 
-  // رأس الجدول
   const header = ['#', 'الطالب', 'الصف',
     'الذاكرة (%)', 'مرات الذاكرة',
     'الحروف (%)', 'مرات الحروف',
@@ -695,27 +706,18 @@ function exportCSV() {
   if (s.showDate === 'yes') header.push('آخر إنجاز');
   lines.push(header);
 
-  // البيانات
   lastResultsCache.forEach((r, i) => {
     const row = [
-      i + 1,
-      r.name || '',
-      r.grade === 5 ? 'خامس' : 'سادس',
-      r.memory_score || 0,
-      r.memory_count || 0,
-      r.order_score || 0,
-      r.order_count || 0,
-      r.write_score || 0,
-      r.write_count || 0,
+      i + 1, r.name || '', r.grade === 5 ? 'خامس' : 'سادس',
+      r.memory_score || 0, r.memory_count || 0,
+      r.order_score || 0, r.order_count || 0,
+      r.write_score || 0, r.write_count || 0,
       r.total || 0
     ];
-    if (s.showDate === 'yes') {
-      row.push(r.date ? new Date(r.date).toLocaleDateString('ar-EG') : '-');
-    }
+    if (s.showDate === 'yes') row.push(r.date ? new Date(r.date).toLocaleDateString('ar-EG') : '-');
     lines.push(row);
   });
 
-  // إحصائيات
   const totalStudents = lastResultsCache.length;
   const avgTotal = Math.round(lastResultsCache.reduce((s, r) => s + (r.total || 0), 0) / totalStudents);
   const totalPlays = lastResultsCache.reduce((s, r) =>
@@ -750,12 +752,10 @@ function exportCSV() {
   URL.revokeObjectURL(url);
 }
 
-// ----- PDF -----
 function buildPDFHTML() {
   const s = exportSettings;
   const dateStr = new Date().toLocaleDateString('ar-EG');
   const timeStr = new Date().toLocaleTimeString('ar-EG');
-
   const fontSizeMap = { small: '10px', medium: '12px', large: '14px' };
   const fontSize = fontSizeMap[s.fontSize] || '12px';
 
@@ -777,38 +777,23 @@ function buildPDFHTML() {
   if (s.showStats === 'yes') {
     html += `
       <div class="pdf-stats">
-        <div class="pdf-stat-box">
-          <div class="num">${totalStudents}</div>
-          <div class="lbl">عدد الطلاب</div>
-        </div>
-        <div class="pdf-stat-box">
-          <div class="num">${avgTotal}%</div>
-          <div class="lbl">متوسط النتائج</div>
-        </div>
-        <div class="pdf-stat-box">
-          <div class="num">${totalPlays}</div>
-          <div class="lbl">إجمالي مرات الإنجاز</div>
-        </div>
+        <div class="pdf-stat-box"><div class="num">${totalStudents}</div><div class="lbl">عدد الطلاب</div></div>
+        <div class="pdf-stat-box"><div class="num">${avgTotal}%</div><div class="lbl">متوسط النتائج</div></div>
+        <div class="pdf-stat-box"><div class="num">${totalPlays}</div><div class="lbl">إجمالي مرات الإنجاز</div></div>
       </div>
     `;
   }
 
   html += `<table style="font-size:${fontSize}">`;
   html += `<thead><tr style="background:${s.headerColor}">`;
-  html += `<th>#</th><th>الطالب</th><th>الصف</th>`;
-  html += `<th>🎴 الذاكرة</th>`;
-  html += `<th>🔤 الحروف</th>`;
-  html += `<th>✍️ الكتابة</th>`;
-  html += `<th>المجموع</th>`;
+  html += `<th>#</th><th>الطالب</th><th>الصف</th><th>🎴 الذاكرة</th><th>🔤 الحروف</th><th>✍️ الكتابة</th><th>المجموع</th>`;
   if (s.showDate === 'yes') html += `<th>آخر إنجاز</th>`;
   html += `</tr></thead><tbody>`;
 
   lastResultsCache.forEach((r, i) => {
     const d = r.date ? new Date(r.date).toLocaleDateString('ar-EG') : '-';
     html += `<tr>`;
-    html += `<td>${i + 1}</td>`;
-    html += `<td>${r.name || ''}</td>`;
-    html += `<td>${r.grade === 5 ? 'خامس' : 'سادس'}</td>`;
+    html += `<td>${i + 1}</td><td>${r.name || ''}</td><td>${r.grade === 5 ? 'خامس' : 'سادس'}</td>`;
     html += `<td>${r.memory_score || 0}% <span class="pdf-count">(×${r.memory_count || 0})</span></td>`;
     html += `<td>${r.order_score || 0}% <span class="pdf-count">(×${r.order_count || 0})</span></td>`;
     html += `<td>${r.write_score || 0}% <span class="pdf-count">(×${r.write_count || 0})</span></td>`;
@@ -832,21 +817,12 @@ function exportPDF() {
   area.style.display = 'block';
 
   const opt = {
-    margin:       5,
-    filename:     `${s.title.replace(/\s+/g, '-')}-${currentGrade === 5 ? 'الصف-الخامس' : 'الصف-السادس'}-${new Date().toISOString().slice(0, 10)}.pdf`,
-    image:        { type: 'jpeg', quality: 0.98 },
-    html2canvas:  {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: s.style === 'light' ? '#ffffff' : '#0f172a',
-      logging: false
-    },
-    jsPDF:        {
-      unit: 'mm',
-      format: 'a4',
-      orientation: s.orientation
-    },
-    pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+    margin: 5,
+    filename: `${s.title.replace(/\s+/g, '-')}-${currentGrade === 5 ? 'الصف-الخامس' : 'الصف-السادس'}-${new Date().toISOString().slice(0, 10)}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, backgroundColor: s.style === 'light' ? '#ffffff' : '#0f172a', logging: false },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: s.orientation },
+    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
   };
 
   html2pdf().set(opt).from(area).save().then(() => {
@@ -860,9 +836,6 @@ function exportPDF() {
   });
 }
 
-// ============================================================
-// النطق
-// ============================================================
 function speakWord(text) {
   if (!window.speechSynthesis) return;
   speechSynthesis.cancel();
@@ -873,9 +846,6 @@ function speakWord(text) {
   speechSynthesis.speak(u);
 }
 
-// ============================================================
-// النطاق العام
-// ============================================================
 window.switchGrade = switchGrade;
 window.addWord = addWord;
 window.deleteWord = deleteWord;
@@ -887,16 +857,12 @@ window.exportPDF = exportPDF;
 window.saveExportSettings = saveExportSettings;
 window.renderResults = renderResults;
 
-// ============================================================
-// التشغيل
-// ============================================================
 renderAdminWords();
 loadSettingsUI();
 renderResults();
 loadExportSettingsUI();
 
 console.log('✅ لوحة المدير جاهزة');
-console.log('📌 الصف الحالي:', currentGrade);
 </script>
 </body>
 </html>
